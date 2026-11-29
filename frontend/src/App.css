@@ -1,0 +1,1001 @@
+/* MURABBI role portal design system */
+:root {
+  --murabbi-ink: #102a35;
+  --murabbi-muted: #64748b;
+  --murabbi-border: #e1ebe5;
+  --murabbi-surface: #ffffff;
+  --murabbi-soft: #f5f9f6;
+  --murabbi-green: #0b6b5c;
+  --murabbi-gold: #c69a45;
+  --murabbi-shadow: 0 12px 32px rgba(15, 48, 42, .07);
+}
+#root { min-height: 100vh; width: 100%; }
+* { box-sizing: border-box; }
+button { transition: filter .15s ease, transform .15s ease, box-shadow .15s ease; }
+button:not(:disabled):active { transform: translateY(1px); }
+button:disabled { cursor: not-allowed !important; opacity: .6; }
+input, select, textarea { max-width: 100%; }
+
+/* Student dashboard hero */
+.ms-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center;
+  justify-content: space-between; gap: 24px; min-height: 190px; padding: 30px 34px;
+  color: #fff; border-radius: 22px;
+  background: radial-gradient(circle at 88% 20%, rgba(69, 190, 151, .28), transparent 30%),
+    linear-gradient(120deg, #062832 0%, #0b6254 100%);
+  box-shadow: 0 18px 36px rgba(5, 48, 48, .14);
+}
+.ms-hero h2 { margin: 9px 0 8px; font-size: clamp(23px, 3vw, 31px); line-height: 1.2; font-weight: 800; }
+.ms-hero p { max-width: 560px; margin: 0; color: #d1e9df; font-size: 14px; line-height: 1.7; }
+.ms-hero button, .mm-hero button {
+  border: 0; border-radius: 11px; padding: 12px 17px; background: #fff; color: #075849;
+  font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 5px 14px rgba(0,0,0,.12);
+}
+.ms-eyebrow { color: #a9e3ce; font-size: 11px; letter-spacing: 2px; font-weight: 800; }
+
+/* Mentor dashboard */
+.mm-hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 22px; padding: 28px 32px;
+  color: #fff; border-radius: 22px;
+  background: radial-gradient(circle at 90% 0%, rgba(198,154,69,.25), transparent 32%),
+    linear-gradient(120deg, #062832, #0b6254); box-shadow: 0 18px 36px rgba(5,48,48,.13);
+}
+.mm-hero h2 { margin: 8px 0; font-size: clamp(24px, 3vw, 31px); font-weight: 800; }
+.mm-hero p { margin: 0; color: #d1e9df; font-size: 14px; line-height: 1.65; }
+.mm-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+.mm-metric { min-width: 0; padding: 19px 20px; border: 1px solid var(--murabbi-border); border-radius: 16px; background: #fff; box-shadow: var(--murabbi-shadow); }
+.mm-metric small { display: block; color: var(--murabbi-muted); font-size: 12px; font-weight: 700; line-height: 1.5; }
+.mm-metric strong { display: block; margin-top: 8px; color: var(--murabbi-ink); font-size: 29px; line-height: 1.1; }
+.mm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.mm-section { min-width: 0; padding: 21px; border: 1px solid var(--murabbi-border); border-radius: 17px; background: #fff; box-shadow: var(--murabbi-shadow); }
+.mm-section h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--murabbi-ink); font-size: 16px; font-weight: 800; }
+.mm-muted { color: var(--murabbi-muted); font-size: 13px; line-height: 1.65; }
+.mm-alert { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; padding: 13px; border: 1px solid #f2d7d2; border-radius: 12px; background: #fff8f6; }
+.mm-alert p { margin: 4px 0 0; color: #8b5b53; font-size: 12px; }
+.mm-alert button { border: 1px solid #c9ddd4; border-radius: 9px; background: #fff; padding: 8px 11px; color: var(--murabbi-green); font-weight: 700; cursor: pointer; }
+
+/* Profile page */
+.mentee-profile-page > div:first-child { box-shadow: var(--murabbi-shadow); }
+.mentee-profile-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.mentee-profile-columns { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.mentee-profile-page h3 { line-height: 1.35; }
+.mentee-profile-page a { overflow-wrap: anywhere; }
+
+/* Shared card and table polish */
+.mm-section, .mentee-profile-page [style*="border-radius: 16px"],
+.mentee-profile-page [style*="border-radius: 18px"] { box-shadow: var(--murabbi-shadow); }
+table { border-spacing: 0; }
+th { font-weight: 800; }
+
+/* Responsive portal shell: fixed desktop sidebar becomes compact navigation on tablets */
+@media (max-width: 1050px) {
+  .mm-metrics, .mentee-profile-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .mm-grid, .mentee-profile-columns { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 760px) {
+  #root > div[style*="height: 100vh"] { height: auto !important; min-height: 100vh; flex-direction: column !important; }
+  #root > div[style*="height: 100vh"] > div:first-child { width: 100% !important; height: auto !important; padding: 12px 14px !important; }
+  #root > div[style*="height: 100vh"] > div:first-child > div:first-child > div:first-child { margin-bottom: 8px !important; }
+  #root > div[style*="height: 100vh"] > div:first-child > div:first-child > div:nth-child(2) { flex-direction: row !important; flex-wrap: wrap; gap: 6px !important; }
+  #root > div[style*="height: 100vh"] > div:first-child button { font-size: 11px !important; padding: 8px 10px !important; }
+  #root > div[style*="height: 100vh"] > div:nth-child(2) { height: auto !important; min-height: 0; overflow: visible !important; }
+  #root > div[style*="height: 100vh"] > div:nth-child(2) > div:first-child { padding: 12px 15px !important; gap: 10px; }
+  #root > div[style*="height: 100vh"] > div:nth-child(2) > div:nth-child(2) { padding: 16px !important; overflow: visible !important; }
+  .ms-hero, .mm-hero { align-items: flex-start; flex-direction: column; padding: 23px; }
+  .ms-hero button, .mm-hero button { white-space: normal; }
+  .mm-metrics, .mentee-profile-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .mm-grid, .mentee-profile-columns { grid-template-columns: 1fr !important; }
+  .mentee-profile-page > div:first-child { align-items: flex-start !important; flex-direction: column !important; gap: 16px; }
+  .mentee-profile-page > div:first-child > div:last-child { text-align: left !important; }
+  table { display: block; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+}
+@media (max-width: 430px) {
+  .mm-metrics, .mentee-profile-metrics { grid-template-columns: 1fr !important; }
+  .mentee-profile-page > div:first-child > div:first-child { align-items: flex-start !important; }
+}
+
+/* Murabbi portal entry motion: premium, subtle and respects reduced-motion preferences */
+.murabbi-portal-shell { animation: murabbiPortalIn .62s cubic-bezier(.2,.75,.25,1) both; transform-origin: 50% 20%; }
+.murabbi-portal-shell > div:first-child { animation: murabbiSidebarIn .55s .06s ease both; }
+.murabbi-portal-shell > div:nth-child(2) > div:first-child { animation: murabbiHeaderIn .55s .12s ease both; }
+.murabbi-portal-shell > div:nth-child(2) > div:nth-child(2) { animation: murabbiContentIn .62s .16s ease both; }
+@keyframes murabbiPortalIn { from { opacity: 0; transform: translateY(12px) scale(.992); filter: saturate(.85); } to { opacity: 1; transform: translateY(0) scale(1); filter: saturate(1); } }
+@keyframes murabbiSidebarIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes murabbiHeaderIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes murabbiContentIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .murabbi-portal-shell, .murabbi-portal-shell > div:first-child, .murabbi-portal-shell > div:nth-child(2) > div:first-child, .murabbi-portal-shell > div:nth-child(2) > div:nth-child(2) { animation: none !important; } }
+
+/* Goals & Tarbiyah workspace */
+.mg-page { display:flex; flex-direction:column; gap:18px; color:#153b35; animation:mgPageIn .42s ease both; }
+@keyframes mgPageIn { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+.mg-hero { display:flex; justify-content:space-between; align-items:center; gap:22px; padding:25px 28px; color:#fff; border-radius:20px; background:radial-gradient(circle at 88% 12%,rgba(222,188,111,.28),transparent 30%),linear-gradient(118deg,#062c36,#0b6858 72%,#155d57); border:1px solid rgba(214,173,89,.75); box-shadow:0 15px 35px rgba(7,65,55,.13); }
+.mg-eyebrow { color:#f1d99b; font-size:10px; font-weight:900; letter-spacing:1.8px; }
+.mg-hero h2 { margin:8px 0 6px; font-size:clamp(23px,3vw,30px); font-weight:850; }
+.mg-hero p { max-width:610px; margin:0; color:#d5eee5; font-size:13px; line-height:1.7; }
+.mg-hero-score { display:grid; grid-template-columns:auto auto; align-items:center; gap:3px 12px; min-width:150px; }
+.mg-hero-score strong { font-size:31px; line-height:1; }.mg-hero-score span { font-size:11px; color:#d5eee5; }
+.mg-ring { grid-column:2; grid-row:1 / span 2; width:66px; height:66px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(#e5c77f var(--progress),rgba(255,255,255,.2) 0); }
+.mg-ring>div { width:52px; height:52px; display:grid; place-items:center; border-radius:50%; background:#0b514a; }.mg-ring b { font-size:12px; }
+.mg-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.mg-metric { display:grid; grid-template-columns:30px 1fr; align-items:center; gap:4px 10px; padding:15px 17px; border:1px solid #dce8e1; border-radius:15px; background:#fff; box-shadow:0 7px 22px rgba(9,65,54,.04); }
+.mg-metric>span { grid-row:1 / span 2; width:30px; height:30px; display:grid; place-items:center; border-radius:10px; background:#edf7f1; }.mg-metric small { color:#6b7e76; font-size:11px; font-weight:700; }.mg-metric strong { color:#173b35; font-size:24px; line-height:1.1; }
+.mg-analytics { display:grid; grid-template-columns:1fr 1fr; gap:14px; }.mg-card { min-width:0; padding:19px; border:1px solid #dce8e1; border-radius:16px; background:#fff; box-shadow:0 8px 24px rgba(9,65,54,.045); }
+.mg-card-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }.mg-card-heading>div { display:flex; align-items:center; gap:9px; }.mg-card-heading h3 { margin:0; color:#183b35; font-size:15px; font-weight:850; }.mg-icon { width:30px; height:30px; display:grid; place-items:center; color:#0b6b5c; border-radius:10px; background:#e8f4ed; }.mg-icon.gold { color:#946b24; background:#fbf3df; }
+.mg-muted { color:#72847d; font-size:11px; line-height:1.5; }.mg-week-chart { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; height:126px; align-items:end; padding:8px 4px 0; }.mg-week-col { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; }.mg-week-track { height:84px; width:min(26px,80%); display:flex; align-items:flex-end; border-radius:7px; background:#edf3ef; overflow:hidden; }.mg-week-track>div { width:100%; min-height:3px; border-radius:7px; background:linear-gradient(180deg,#d6b86e,#0d8873); transition:height .35s ease; }.mg-week-col b { color:#31554c; font-size:10px; }.mg-week-col small { color:#82938c; font-size:10px; }
+.mg-category-list { display:grid; gap:13px; }.mg-category-label { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; color:#425b53; font-size:11px; }.mg-category-label span { color:#7b8c85; }.mg-track { height:8px; overflow:hidden; border-radius:99px; background:#e8f0eb; }.mg-track>div { height:100%; border-radius:99px; background:linear-gradient(90deg,#0b6b5c,#39a77f); transition:width .35s ease; }.mg-empty-inline { color:#82938c; font-size:12px; }
+.mg-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }.mg-form-grid label { min-width:0; }.mg-span-2 { grid-column:1/-1; }.mg-help { display:block; margin-top:5px; color:#82938c; font-size:10px; line-height:1.5; }.mg-create-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; padding-top:14px; border-top:1px solid #edf2ef; }.mg-primary,.mg-secondary { display:inline-flex; align-items:center; justify-content:center; gap:6px; border-radius:9px; padding:9px 13px; border:1px solid transparent; font-size:11px; font-weight:800; cursor:pointer; }.mg-primary { background:linear-gradient(110deg,#0b6255,#0d8873); color:#fff; box-shadow:0 5px 12px rgba(11,98,85,.12); }.mg-secondary { background:#fff; color:#52665f; border-color:#dce8e1; }.mg-primary.small,.mg-secondary.small { padding:7px 9px; }.mg-sync { display:inline-flex; align-items:center; gap:6px; color:#647b70; font-size:10px; font-weight:800; }.mg-sync i { width:7px; height:7px; border-radius:50%; background:#d69b3b; }.mg-sync.online i { background:#16a36a; box-shadow:0 0 0 3px #e2f5eb; }
+.mg-filters { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }.mg-filters>button { display:inline-flex; align-items:center; gap:7px; padding:8px 10px; border:1px solid #dce8e1; border-radius:9px; background:#fff; color:#5f746b; font-size:11px; font-weight:750; cursor:pointer; }.mg-filters>button.active { background:#e8f4ed; border-color:#b8d7c6; color:#0b6b5c; }.mg-filters>button b { display:grid; place-items:center; min-width:18px; height:18px; padding:0 4px; border-radius:20px; background:#edf3ef; font-size:10px; }.mg-filter-spacer { flex:1; }
+.mg-goal-list { display:grid; gap:12px; margin-top:16px; }.mg-goal { padding:15px; border:1px solid #dce8e1; border-radius:14px; background:#fbfdfb; }.mg-goal.done { background:#f5fbf6; border-color:#cce5d2; }.mg-goal.missed { background:#fffafa; border-color:#f1d4d1; }.mg-goal-top { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; }.mg-goal-title { display:flex; align-items:flex-start; gap:10px; min-width:220px; flex:1; }.mg-goal-title h4 { margin:0; color:#1c4038; font-size:14px; }.mg-goal-title p { margin:4px 0 0; color:#71837b; font-size:11px; line-height:1.55; white-space:pre-wrap; }.mg-status-icon { width:28px; height:28px; flex:none; display:grid; place-items:center; border-radius:9px; background:#fdf4df; color:#b17b23; }.mg-status-icon.done { background:#e3f5e8; color:#17814e; }.mg-status-icon.missed { background:#fff0ef; color:#c33d35; }.mg-tags { display:flex; gap:6px; flex-wrap:wrap; }.mg-tag { padding:4px 7px; border-radius:20px; background:#edf4ef; color:#42665a; font-size:9px; font-weight:800; }.mg-tag.priority-high { background:#fff0ed; color:#b53c30; }.mg-tag.priority-medium { background:#fff6e2; color:#9a6a18; }.mg-tag.priority-low { background:#e8f6ec; color:#24764b; }.mg-tag.late { background:#fff0ed; color:#b53c30; }
+.mg-goal-progress { margin-top:14px; }.mg-goal-progress>div:first-child { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:10px; }.mg-goal-progress b { color:#486259; }.mg-goal-progress span { color:#82938c; }.mg-milestones { margin-top:13px; padding:12px; border-radius:11px; background:#f3f8f5; }.mg-milestone-heading { display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; color:#446056; font-size:10px; }.mg-milestone-heading b { display:flex; align-items:center; gap:5px; }.mg-milestone-heading small { color:#84958d; }.mg-task { display:flex; align-items:center; gap:8px; padding:7px 2px; border-top:1px solid #e5eee8; color:#456057; font-size:11px; cursor:pointer; }.mg-task input { accent-color:#0b8066; }.mg-task span { flex:1; }.mg-task.checked span { color:#8b9a93; text-decoration:line-through; }.mg-task>svg { color:#1a9a61; }.mg-review { margin-top:11px; padding:10px 12px; border-left:3px solid #c69a45; border-radius:7px; background:#fbf6e9; }.mg-review b { color:#7a5a21; font-size:10px; }.mg-review p { margin:4px 0 0; color:#715d3b; font-size:11px; white-space:pre-wrap; }.mg-goal-footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px solid #eaf0ec; }.mg-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }.mg-icon-button { width:29px; height:29px; display:grid; place-items:center; border:1px solid #dce8e1; border-radius:8px; background:#fff; color:#0b6b5c; cursor:pointer; }.mg-icon-button.danger { color:#bd443b; }.mg-edit { display:grid; gap:10px; padding:14px; border:1px solid #8bc8ac; border-radius:12px; background:#f5fbf7; }.mg-edit-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }.mg-empty { display:grid; justify-items:center; gap:7px; padding:30px 12px; color:#91a39a; text-align:center; }.mg-empty b { color:#47645a; font-size:13px; }.mg-empty span { font-size:11px; }
+@media(max-width:850px){.mg-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mg-analytics{grid-template-columns:1fr}.mg-filters{align-items:stretch}.mg-filter-spacer{display:none}.mg-filters input,.mg-filters select{max-width:none!important;flex:1;min-width:130px}}
+@media(max-width:560px){.mg-hero{align-items:flex-start;flex-direction:column;padding:20px}.mg-hero-score{grid-template-columns:auto auto}.mg-form-grid{grid-template-columns:1fr}.mg-span-2{grid-column:auto}.mg-edit-grid{grid-template-columns:1fr}.mg-goal-footer{align-items:flex-start;flex-direction:column}.mg-filters>button{flex:1;justify-content:center}.mg-metric{padding:12px}.mg-metric strong{font-size:21px}}
+/* Auth entry animation for both student and mentor sign-in experiences */
+.ma-root { animation: maRootIn .55s ease both; }
+.ma-left { animation: maLeftIn .62s cubic-bezier(.2,.75,.25,1) both; }
+.ma-card { animation: maCardIn .62s .08s cubic-bezier(.2,.75,.25,1) both; }
+.ma-feat { animation: maFeatureIn .5s ease both; }
+.ma-feat:nth-child(2) { animation-delay: .08s; }.ma-feat:nth-child(3) { animation-delay: .15s; }
+@keyframes maRootIn { from { opacity:0; } to { opacity:1; } }
+@keyframes maLeftIn { from { opacity:0; transform:translateX(-16px); } to { opacity:1; transform:translateX(0); } }
+@keyframes maCardIn { from { opacity:0; transform:translateY(13px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes maFeatureIn { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce){.ma-root,.ma-left,.ma-card,.ma-feat{animation:none!important}}
+
+/* =========================================================
+   MURABBI MENTEE EXPERIENCE — complete visual system
+   ========================================================= */
+.murabbi-role-mentee{--mx-forest:#073b32;--mx-deep:#062e29;--mx-green:#14745d;--mx-mint:#e4f2e9;--mx-cream:#fbf8f0;--mx-gold:#d4a84f;--mx-ink:#172d29;--mx-muted:#71817b;--mx-line:#e5eae3;display:flex!important;background:#f6f7f2!important;color:var(--mx-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+.murabbi-role-mentee .murabbi-portal-sidebar{width:248px!important;min-width:248px;background:linear-gradient(180deg,#073a31 0%,#062e29 72%,#052720 100%)!important;padding:24px 17px!important;border:0!important;box-shadow:8px 0 32px rgba(7,42,34,.08);position:relative;z-index:2}
+.murabbi-role-mentee .murabbi-portal-sidebar:after{content:'Grow · Learn · Thrive';display:block;margin-top:auto;padding:28px 8px 8px;text-align:center;color:#b8d2c3;font-size:11px;letter-spacing:1.5px}
+.murabbi-role-mentee .murabbi-portal-sidebar>div:first-child>div:first-child{padding:6px 0 25px!important;margin-bottom:22px!important;border-bottom:1px solid rgba(255,255,255,.12)}
+.murabbi-role-mentee .murabbi-portal-sidebar button{width:100%;min-height:46px!important;justify-content:flex-start!important;border-radius:12px!important;padding:11px 13px!important;margin:2px 0!important;color:#d8e7de!important;font-size:13px!important;font-weight:650!important;letter-spacing:.05px;transition:background .2s ease,color .2s ease,transform .2s ease!important}
+.murabbi-role-mentee .murabbi-portal-sidebar button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important;transform:translateX(2px)}
+.murabbi-role-mentee .murabbi-portal-sidebar button[style*="linear-gradient"]{background:linear-gradient(100deg,rgba(207,174,104,.25),rgba(255,255,255,.09))!important;color:#fff!important;box-shadow:inset 3px 0 #dfbd75}
+.murabbi-role-mentee .murabbi-portal-main{min-width:0;background:#f7f8f4!important}
+.murabbi-role-mentee .murabbi-portal-topbar{height:76px;min-height:76px;padding:12px 34px!important;background:rgba(255,255,255,.94)!important;border:0!important;border-bottom:1px solid #e9ede7!important;box-shadow:0 4px 20px rgba(26,54,42,.025);backdrop-filter:blur(12px)}
+.murabbi-role-mentee .murabbi-portal-topbar h3{font-size:12px!important;letter-spacing:1.25px;color:#82918a!important;font-weight:800!important}
+.murabbi-role-mentee .murabbi-portal-topbar h3 span:last-child{font-size:12px!important;color:#1c4035!important;letter-spacing:.5px}
+.murabbi-role-mentee .murabbi-portal-content{padding:30px 34px 42px!important;overflow-y:auto!important;background:radial-gradient(ellipse at 88% 0%,rgba(226,237,218,.42),transparent 36%),#f7f8f4!important}
+.murabbi-role-mentee .murabbi-portal-content>div{max-width:1540px;margin-left:auto;margin-right:auto}
+.murabbi-role-mentee .murabbi-portal-content button{font-family:inherit}
+.mx-dashboard,.mx-profile-page{display:flex;flex-direction:column;gap:20px;animation:mxRise .45s ease both;color:var(--mx-ink)}
+@keyframes mxRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.mx-welcome{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);min-height:230px;overflow:hidden;border-radius:23px;background:linear-gradient(112deg,#073a31 0%,#0c5a49 58%,#1c7359 100%);box-shadow:0 18px 38px rgba(7,58,49,.14);color:white}
+.mx-welcome:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 78% 18%,rgba(228,196,125,.24),transparent 28%),linear-gradient(90deg,transparent 45%,rgba(3,38,32,.08));pointer-events:none}
+.mx-welcome-copy{position:relative;z-index:1;padding:31px 36px;align-self:center}.mx-kicker{display:block;font-size:9px;font-weight:850;letter-spacing:1.8px;color:#a6cdb8}.mx-welcome h1{font-size:clamp(27px,3vw,39px);line-height:1.12;letter-spacing:-1.2px;margin:12px 0 10px;font-weight:550}.mx-welcome h1 strong{color:#f1d99e;font-weight:800}.mx-welcome h1 span{font-size:22px;color:#e7c67c}.mx-welcome p{max-width:540px;color:#d6e8dc;font-size:13px;line-height:1.8;margin:0}.mx-welcome-actions{display:flex;align-items:center;gap:18px;margin-top:22px;flex-wrap:wrap}.mx-welcome-actions button{display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:11px 17px;background:#f0d79e;color:#183a2e;font-weight:800;font-size:12px;cursor:pointer}.mx-welcome-actions span{display:flex;align-items:center;gap:6px;color:#d3e4d9;font-size:11px}.mx-welcome-art{position:relative;min-height:220px;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,rgba(223,190,116,.34),transparent 34%),linear-gradient(145deg,rgba(255,255,255,.02),rgba(1,27,23,.18))}.mx-orbit{position:absolute;border:1px solid rgba(239,218,166,.25);border-radius:50%;width:250px;height:250px;top:4px;left:50%;transform:translateX(-50%)}.mx-orbit-two{width:190px;height:190px;top:34px;border-color:rgba(239,218,166,.2)}.mx-art-moon{position:absolute;top:32px;right:22%;font-size:42px;color:#f2d99e}.mx-art-dome{position:absolute;bottom:39px;left:50%;transform:translateX(-50%);width:130px;height:105px;display:grid;place-items:center;border-radius:75px 75px 9px 9px;background:linear-gradient(145deg,#d8c18d,#a88c58);color:#f9f0d8;font-size:48px;box-shadow:0 0 55px rgba(238,206,139,.2)}.mx-art-dome:before,.mx-art-dome:after{content:'';position:absolute;bottom:0;width:32px;height:72px;background:#c6ad7c;border-radius:17px 17px 2px 2px}.mx-art-dome:before{left:-37px;height:52px}.mx-art-dome:after{right:-37px;height:62px}.mx-art-caption{position:absolute;bottom:11px;left:0;right:0;text-align:center;color:#f5e8c6;font-size:11px;font-weight:800;letter-spacing:.8px}.mx-art-caption small{font-size:9px;font-weight:500;opacity:.8}
+.mx-progress-panel{display:grid;grid-template-columns:1.05fr auto 1fr;gap:26px;align-items:center;padding:22px 27px;border:1px solid #e4e9df;border-radius:19px;background:linear-gradient(105deg,#fff 0%,#fbfcf8 100%);box-shadow:0 8px 24px rgba(27,55,42,.045)}.mx-progress-intro .mx-kicker{color:#a18449}.mx-progress-intro h2{font-size:20px;margin:7px 0;color:#193c31;letter-spacing:-.5px}.mx-progress-intro p{font-size:12px;color:#7a8981;line-height:1.6;margin:0;max-width:290px}.mx-progress-ring{display:flex;align-items:center;flex-direction:column;gap:5px;padding:0 24px;border-left:1px solid #e8ece5;border-right:1px solid #e8ece5}.mx-progress-ring>div{transform:scale(.88)}.mx-progress-ring>span{font-size:10px;color:#6e8076;font-weight:700}.mx-progress-categories{display:grid;gap:14px}.mx-category>div:first-child{display:flex;align-items:center;gap:9px;font-size:11px}.mx-category>div:first-child span{font-size:9px;color:#a6b4a9;font-weight:800}.mx-category b{flex:1;color:#43564b}.mx-category strong{color:#1c604d;font-size:11px}.mx-track{height:6px;border-radius:20px;background:#edf0e9;overflow:hidden;margin-top:7px}.mx-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#5eaa83,#17674f)}
+.mx-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.mx-stat{position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:16px 17px;border:1px solid #e6eae2;border-radius:16px;background:#fff;box-shadow:0 7px 20px rgba(27,55,42,.035)}.mx-stat-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;flex:none}.mx-stat>div:last-of-type{display:grid;min-width:0}.mx-stat span{font-size:10px;color:#7c8982;font-weight:650}.mx-stat strong{font-size:25px;line-height:1.15;color:#193b31;margin:3px 0}.mx-stat small{font-size:9px;color:#98a39c}.mx-stat-arrow{margin-left:auto;color:#b2bdb4;flex:none}.mx-mint .mx-stat-icon{background:#e5f4e9;color:#247752}.mx-lavender .mx-stat-icon{background:#f0eafb;color:#8062b2}.mx-peach .mx-stat-icon{background:#fff0e3;color:#c47b3b}.mx-gold .mx-stat-icon{background:#fbf2dc;color:#ad8436}
+.mx-main-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mx-panel{min-width:0;border:1px solid #e5eae2;border-radius:18px;background:#fff;padding:20px 21px;box-shadow:0 8px 24px rgba(27,55,42,.04)}.mx-panel>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.mx-panel>header .mx-kicker{color:#a18449;font-size:8px}.mx-panel h3{display:flex;align-items:center;gap:8px;font-size:16px;color:#1a3a30;margin:5px 0 0;letter-spacing:-.3px}.mx-panel h3 svg{color:#23765b}.mx-panel>header>button{display:flex;align-items:center;gap:4px;border:0;background:transparent;color:#247052;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap}.mx-goal-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #f0f2ed}.mx-goal-check{width:29px;height:29px;border:1px solid #dce6dd;border-radius:50%;display:grid;place-items:center;flex:none;color:#7e9b88;font-size:10px}.mx-goal-check.is-done{background:#e3f3e8;color:#278051;border-color:#d3e9da}.mx-goal-info{flex:1;min-width:0}.mx-goal-info>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}.mx-goal-info b{font-size:11px;color:#344b3e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx-goal-info small{font-size:9px;color:#99a59c;white-space:nowrap}.mx-goal-row>strong{font-size:10px;color:#3c7456}.mx-goal-row .mx-track{height:5px;margin-top:8px}.mx-session-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f0f2ed}.mx-date-tile{width:43px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:#edf5ed;color:#27664c;flex:none}.mx-date-tile b{font-size:17px;line-height:1}.mx-date-tile span{font-size:9px;text-transform:uppercase;font-weight:800;margin-top:3px}.mx-session-info{display:grid;gap:3px;min-width:0;flex:1}.mx-session-info b{font-size:11px;color:#354a3d}.mx-session-info span{font-size:10px;color:#7d8a81}.mx-session-info small{display:flex;align-items:center;gap:4px;font-size:9px;color:#9aa49d}.mx-session-dot{padding:5px 8px;border-radius:999px;background:#e8f4eb;color:#347a52;font-size:9px;font-weight:800}.mx-empty{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px;color:#8ba094}.mx-empty b{font-size:12px;color:#4c6657}.mx-empty span{font-size:10px;max-width:260px}.mx-empty button{border:0;border-radius:999px;background:#e9f3eb;color:#236448;padding:8px 13px;font-size:10px;font-weight:800;cursor:pointer;margin-top:5px}
+.mx-lower-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.mx-achievements-panel .ms-achievements{border:0!important;box-shadow:none!important;padding:0!important}.mx-reflection-card{position:relative;overflow:hidden;padding:21px 22px;border-radius:18px;background:linear-gradient(140deg,#0a4035,#0c5a47);color:#fff;box-shadow:0 12px 28px rgba(7,58,49,.12)}.mx-reflection-card:after{content:'✧';position:absolute;right:17px;top:0;font-size:105px;color:rgba(231,208,151,.1)}.mx-reflection-symbol{position:absolute;right:23px;top:23px;color:#e7cf9c}.mx-reflection-card .mx-kicker{color:#d8c18b}.mx-reflection-card h3{font-size:20px;margin:8px 0;color:#fff}.mx-reflection-card p{max-width:340px;color:#d3e4d9;font-size:11px;line-height:1.65;margin:0 0 14px}.mx-reflection-card label{display:block;font-size:10px;color:#e2ede5;margin:10px 0 6px}.mx-reflection-card select,.mx-reflection-card textarea{display:block;width:100%;border:1px solid rgba(255,255,255,.18)!important;border-radius:10px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;padding:9px 11px!important;font-size:11px!important}.mx-reflection-card select option{color:#17372e}.mx-reflection-card textarea{margin-top:8px;resize:vertical;min-height:62px}.mx-reflection-card textarea::placeholder{color:#c4d8cb}.mx-reflection-card>button{display:flex;align-items:center;gap:7px;margin-top:9px;border:0;border-radius:999px;padding:9px 14px;background:#ead39d;color:#183b2e;font-size:10px;font-weight:850;cursor:pointer}.mx-reflection-card>small{display:block;margin-top:8px;color:#c6dbce;font-size:9px}.mx-quote{display:flex;align-items:center;justify-content:center;gap:10px;color:#84958a;font-size:11px;padding:5px}.mx-quote svg{color:#bd9b56}.mx-quote small{font-size:9px;color:#a0a99f}
+.mx-profile-hero{overflow:hidden;border:1px solid #e4e9df;border-radius:22px;background:#fff;box-shadow:0 9px 26px rgba(27,55,42,.05)}.mx-profile-cover{position:relative;min-height:170px;padding:29px 34px;overflow:hidden;background:linear-gradient(110deg,#073a31,#0d644e);color:#fff}.mx-profile-cover:after{content:'';position:absolute;width:300px;height:300px;border:1px solid rgba(239,217,166,.2);border-radius:50%;right:12%;top:-160px;box-shadow:0 0 0 30px rgba(255,255,255,.025),0 0 0 70px rgba(255,255,255,.02)}.mx-cover-copy{position:relative;z-index:1}.mx-cover-copy h1{font-size:27px;margin:9px 0 6px}.mx-cover-copy p{font-size:12px;color:#d0e4d8;margin:0}.mx-cover-mark{position:absolute;right:42px;bottom:19px;font-size:40px;color:rgba(241,218,165,.28);font-family:serif}.mx-profile-identity{display:flex;align-items:center;gap:17px;padding:0 30px 22px;margin-top:-1px}.mx-profile-identity>div:first-child{margin-top:-37px;border:5px solid white;box-shadow:0 5px 18px #183b2d1c}.mx-profile-name{flex:1;min-width:0}.mx-profile-name h2{font-size:20px;margin:13px 0 4px;color:#1a3b30}.mx-profile-name>span{display:inline-flex;align-items:center;gap:5px;color:#327b56;font-size:10px;font-weight:800}.mx-profile-name p{font-size:11px;color:#8a968d;margin:6px 0 0}.mx-profile-identity>button{display:flex;align-items:center;gap:7px;border:1px solid #dce8de;border-radius:10px;background:#f8fbf7;color:#32694e;padding:10px 13px;font-size:10px;font-weight:800;cursor:pointer}.mx-profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.mx-profile-stats article{display:flex;align-items:center;gap:11px;padding:15px;border:1px solid #e5eae2;border-radius:15px;background:#fff}.mx-profile-stats article>span{width:38px;height:38px;border-radius:12px;background:#eaf4eb;color:#327451;display:grid;place-items:center}.mx-profile-stats article div{display:grid;gap:4px}.mx-profile-stats small{font-size:9px;color:#8b978e}.mx-profile-stats b{font-size:20px;color:#1b4132}.mx-profile-columns{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.mx-profile-details header,.mx-mentor-profile-card header{margin-bottom:18px}.mx-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.mx-detail-grid>div{display:grid;gap:7px;padding:13px 0;border-top:1px solid #eff2ed;min-width:0}.mx-detail-grid small{font-size:9px;color:#89968c;text-transform:uppercase;letter-spacing:.7px;font-weight:800}.mx-detail-grid b{display:flex;align-items:center;gap:6px;font-size:11px;color:#344c3d;overflow-wrap:anywhere}.mx-detail-grid b svg{color:#7d9c86;flex:none}.mx-detail-grid input,.mx-detail-grid select{font-size:11px!important;padding:8px!important}.mx-edit-actions{display:flex;gap:8px;margin-top:15px}.mx-edit-actions button{border:0;border-radius:9px;padding:9px 14px;background:#17694e;color:#fff;font-size:11px;font-weight:800;cursor:pointer}.mx-edit-actions button+button{background:#edf2ec;color:#52675a}.mx-assigned-mentor{display:flex;align-items:center;gap:13px;padding:16px;border-radius:14px;background:#f3f8f1}.mx-mentor-avatar{width:51px;height:51px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#d7e9d9,#9bbfa7);color:#1d5d42;font-weight:850;font-size:16px}.mx-assigned-mentor h4{font-size:14px;margin:0 0 4px;color:#234334}.mx-assigned-mentor p{font-size:10px;color:#839087;margin:0 0 6px}.mx-assigned-mentor span{display:flex;align-items:center;gap:4px;font-size:9px;color:#32774e;font-weight:800}.mx-mentor-contact{display:grid;gap:10px;padding:15px 3px}.mx-mentor-contact>div{display:flex;align-items:center;gap:8px;color:#7d8d82;font-size:10px}.mx-mentor-contact a{color:#2d6c4d;text-decoration:none;overflow-wrap:anywhere}.mx-mentor-contact p{font-size:10px;color:#7c8980;line-height:1.6}.mx-mentor-cta{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;border-radius:11px;padding:12px;background:#0c4c3d;color:white;font-size:11px;font-weight:850;cursor:pointer}.mx-no-mentor{text-align:center;padding:17px 8px}.mx-no-mentor>div{width:55px;height:55px;display:grid;place-items:center;margin:0 auto 12px;border-radius:17px;background:#eaf4eb;color:#2c7652}.mx-no-mentor h4{font-size:14px;color:#294b39;margin:0 0 7px}.mx-no-mentor p{font-size:10px;line-height:1.6;color:#829087;max-width:300px;margin:0 auto 14px}.mx-no-mentor select{margin-bottom:10px;width:100%}.mx-profile-note{display:flex;align-items:center;gap:9px;padding:13px 16px;border-radius:12px;background:#eef5ed;color:#688070;font-size:10px}.mx-profile-note svg{color:#39815a;flex:none}
+/* Make existing booking, library, counseling and settings functionality fit the new page system. */
+.murabbi-role-mentee .murabbi-portal-content>div:has(>section form),.murabbi-role-mentee .murabbi-portal-content>section{border-radius:19px!important}
+.murabbi-role-mentee .murabbi-portal-content section[style*="maxWidth: 850"]{max-width:none!important;padding:24px!important;border:1px solid #e4eae2!important;box-shadow:0 8px 24px rgba(27,55,42,.04)}
+.murabbi-role-mentee .murabbi-portal-content section[style*="background: '#fff'"]{border-radius:18px!important}
+.murabbi-role-mentee .murabbi-portal-content>div:has(>div>section) h2,.murabbi-role-mentee .murabbi-portal-content>div:has(>div>section) h3{color:#193d31}
+.murabbi-role-mentee .murabbi-portal-content>div:has(>div>div>button):not(.mx-dashboard):not(.mx-profile-page){gap:18px!important}
+.murabbi-role-mentee .murabbi-portal-content>div:has(>div>div>button) [style*="borderRadius: 18px"],.murabbi-role-mentee .murabbi-portal-content>div:has(>div>div>button) [style*="border-radius: 18px"]{border-color:#e4eae2!important;box-shadow:0 8px 24px rgba(27,55,42,.045)!important}
+.murabbi-role-mentee .murabbi-portal-content input,.murabbi-role-mentee .murabbi-portal-content select,.murabbi-role-mentee .murabbi-portal-content textarea{border-radius:10px}
+.murabbi-role-mentee .murabbi-portal-content button[style*="background: '#0b6b5c'"],.murabbi-role-mentee .murabbi-portal-content button[style*="background: rgb(11, 107, 92)"]{border-radius:10px}
+@media(max-width:1100px){.murabbi-role-mentee .murabbi-portal-sidebar{width:220px!important;min-width:220px}.mx-progress-panel{grid-template-columns:1fr auto}.mx-progress-categories{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}.mx-stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.murabbi-role-mentee{height:auto!important;min-height:100vh;flex-direction:column!important}.murabbi-role-mentee .murabbi-portal-sidebar{width:100%!important;min-width:0;height:auto!important;padding:10px 12px!important}.murabbi-role-mentee .murabbi-portal-sidebar:after{display:none}.murabbi-role-mentee .murabbi-portal-sidebar>div:first-child>div:first-child{padding:0 0 8px!important;margin:0 0 8px!important}.murabbi-role-mentee .murabbi-portal-sidebar>div:first-child>div:nth-child(2){display:flex;flex-direction:row!important;overflow-x:auto;gap:5px!important}.murabbi-role-mentee .murabbi-portal-sidebar button{width:auto!important;white-space:nowrap;min-height:38px!important;padding:8px 10px!important;font-size:10px!important}.murabbi-role-mentee .murabbi-portal-main{height:auto!important;min-height:0}.murabbi-role-mentee .murabbi-portal-topbar{height:auto;min-height:60px;padding:10px 14px!important}.murabbi-role-mentee .murabbi-portal-content{padding:16px 13px 28px!important;overflow:visible!important}.mx-welcome{grid-template-columns:1fr}.mx-welcome-copy{padding:25px 22px}.mx-welcome-art{display:none}.mx-progress-panel{grid-template-columns:1fr auto;padding:17px;gap:12px}.mx-progress-categories{grid-column:1/-1;grid-template-columns:1fr}.mx-main-grid,.mx-lower-grid,.mx-profile-columns{grid-template-columns:1fr}.mx-profile-stats{grid-template-columns:repeat(2,1fr)}.mx-profile-identity{padding:0 16px 17px;gap:11px;flex-wrap:wrap}.mx-profile-identity>button{margin-left:auto}.mx-detail-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:460px){.mx-stat-grid,.mx-profile-stats{grid-template-columns:1fr 1fr;gap:8px}.mx-stat{padding:12px 10px;gap:8px}.mx-stat-icon{width:34px;height:34px}.mx-stat strong{font-size:21px}.mx-progress-panel{grid-template-columns:1fr}.mx-progress-ring{border:0;padding:8px 0}.mx-progress-intro{text-align:center}.mx-profile-identity>div:first-child{width:70px!important;height:70px!important}.mx-profile-identity>div:first-child img{width:70px!important;height:70px!important}.mx-profile-name h2{font-size:16px}.mx-profile-identity>button{width:100%;justify-content:center}.mx-detail-grid{grid-template-columns:1fr}.mx-panel{padding:16px}.mx-panel>header{align-items:flex-start}.mx-panel>header>button{font-size:9px}}
+/* Mentee secondary workspaces */
+.mx-library{display:flex;flex-direction:column;gap:18px;animation:mxRise .4s ease both}.mx-library-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:27px 32px;min-height:190px;border-radius:21px;background:linear-gradient(112deg,#073b32,#0d644e);color:#fff;overflow:hidden;position:relative}.mx-library-hero h1{font-size:29px;margin:9px 0 7px}.mx-library-hero p{font-size:12px;line-height:1.7;color:#d4e5d9;max-width:520px;margin:0}.mx-library-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.mx-library-meta span{display:flex;align-items:center;gap:6px;color:#e1eadd;font-size:10px}.mx-library-art{width:185px;height:135px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;border:1px solid rgba(255,255,255,.16);border-radius:22px;background:rgba(255,255,255,.08);color:#e7d19d;flex:none}.mx-library-art span{font-size:8px;letter-spacing:1.5px;color:#d5e4d9}.mx-library-notice{display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px solid #e5eadf;border-radius:13px;background:#f0f6ed;color:#718276}.mx-library-notice svg{color:#4b8b61;flex:none}.mx-library-notice p{font-size:10px;line-height:1.6;margin:0}.mx-library-heading{display:flex;align-items:end;justify-content:space-between}.mx-library-heading .mx-kicker{color:#a18449}.mx-library-heading h2{font-size:19px;margin:5px 0;color:#1b4032}.mx-library-heading h2 span{font-size:10px;vertical-align:middle;padding:4px 8px;border-radius:99px;background:#eaf3e9;color:#397550}.mx-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.mx-recording-card{overflow:hidden;border:1px solid #e5eae2;border-radius:17px;background:white;box-shadow:0 8px 22px rgba(27,55,42,.04)}.mx-recording-cover{height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 0,rgba(217,191,130,.23),transparent 48%),linear-gradient(130deg,#eaf2e8,#dbe9dd);color:#317451;position:relative}.mx-recording-cover span{font-size:8px;font-weight:850;letter-spacing:1.4px}.mx-recording-cover small{position:absolute;right:10px;bottom:9px;border-radius:99px;background:#fff9;padding:4px 7px;font-size:8px;color:#4c7159}.mx-recording-body{padding:15px}.mx-recording-body h3{font-size:13px;color:#294638;margin:0 0 10px}.mx-recording-body p,.mx-recording-body>small{display:flex;align-items:center;gap:6px;color:#87948b;font-size:9px;margin:7px 0}.mx-recording-body>div{display:flex;gap:7px;margin-top:14px}.mx-recording-body button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #e0e9df;border-radius:9px;padding:8px 10px;background:#f8fbf7;color:#426d50;font-size:9px;font-weight:800;cursor:pointer}.mx-recording-body button:first-child{background:#0d5945;border-color:#0d5945;color:white;flex:1}.mx-library-empty{display:flex;min-height:210px;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;border:1px dashed #cbdacb;border-radius:17px;background:#fff;color:#809185}.mx-library-empty>div{width:55px;height:55px;display:grid;place-items:center;border-radius:17px;background:#eaf4e9;color:#43805b}.mx-library-empty h3{font-size:14px;color:#385744;margin:12px 0 5px}.mx-library-empty p{max-width:480px;font-size:10px;line-height:1.7;margin:0}.mx-library-error{display:flex;align-items:center;gap:7px;padding:11px;border-radius:10px;background:#fff2f0;color:#b42318;font-size:11px}.mx-library-player{padding:17px;border:1px solid #e4eae2;border-radius:16px;background:#fff}.mx-library-player>div{display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px}.mx-library-player button{border:0;background:#edf4ec;color:#3c7050;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:800}.mx-library-player video{width:100%;max-height:450px;background:#071f26;border-radius:11px}
+.mx-booking-page{animation:mxRise .4s ease both}.mx-booking-page>div:first-child{padding:20px 22px;border:1px solid #e4eae2!important;border-radius:18px!important;background:#fff;box-shadow:0 8px 22px rgba(27,55,42,.04)}.mx-booking-page>div:first-child h2,.mx-booking-page>div:first-child h3{color:#1b4032!important}.mx-booking-page>div:nth-child(2){align-items:start}.mx-booking-page [style*="borderRadius: 12px"],.mx-booking-page [style*="borderRadius: 14px"]{border-color:#e3eae2!important}.mx-booking-page button:not(:disabled){transition:transform .18s,box-shadow .18s}.mx-booking-page button:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 5px 13px rgba(15,70,49,.1)}.mx-counseling-page{max-width:none!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.9fr);gap:14px 28px;align-items:start;animation:mxRise .4s ease both}.mx-counseling-page h2{grid-column:1/-1;font-size:24px!important;color:#1b4032!important;margin:0!important}.mx-counseling-page>p{grid-column:1/-1;font-size:11px!important;line-height:1.65;margin:-8px 0 8px!important;padding:12px 14px;border-radius:11px;background:#f2f6ef;color:#77867b!important}.mx-counseling-page form{grid-column:1;display:grid;gap:13px;padding:18px;border:1px solid #e8ede5;border-radius:15px;background:#fbfcf9}.mx-counseling-page form label{display:grid;gap:7px;font-size:10px;font-weight:800;color:#66786b}.mx-counseling-page form input,.mx-counseling-page form select{width:100%;padding:11px!important;border:1px solid #dfe8de!important;border-radius:9px!important;font-size:11px}.mx-counseling-page form button{justify-self:start;padding:11px 17px!important;border-radius:9px!important}.mx-counseling-page h3{grid-column:2;grid-row:3;margin:0;color:#244936;font-size:14px}.mx-counseling-page>div,.mx-counseling-page>p:last-child{grid-column:2}.mx-counseling-page>div{padding:13px 0;border-bottom:1px solid #edf1eb}.mx-counseling-page>div b{font-size:11px;color:#345340}.mx-counseling-page>div p{font-size:10px;color:#89958c;line-height:1.6}.mx-counseling-page>div button{border:1px solid #f0d5d1;border-radius:8px;background:#fff7f5;color:#a74d43;padding:7px 10px;font-size:9px;font-weight:800}.mx-settings-page{animation:mxRise .4s ease both}.mx-settings-page form,.mx-settings-page>div{border:1px solid #e4eae2!important;border-radius:17px!important;background:#fff!important;box-shadow:0 8px 22px rgba(27,55,42,.035)}.mx-settings-page h3{font-size:15px!important;color:#1d4032!important}.mx-settings-page label{font-size:9px!important;letter-spacing:.5px;color:#748278!important}.mx-settings-page input,.mx-settings-page select{border:1px solid #e0e8df!important;border-radius:9px!important;padding:11px!important;font-size:11px!important}.mx-settings-page button{border-radius:9px!important;font-size:10px!important;padding:10px 14px!important}.mx-settings-page form+form{margin-top:0}.mx-achievements-panel .ms-achievements h3{color:#1b4032}
+@media(max-width:900px){.mx-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mx-counseling-page{grid-template-columns:1fr}.mx-counseling-page h3,.mx-counseling-page>div,.mx-counseling-page>p:last-child{grid-column:1;grid-row:auto}}
+@media(max-width:560px){.mx-library-hero{padding:22px;min-height:0}.mx-library-art{display:none}.mx-library-grid{grid-template-columns:1fr}.mx-profile-cover{padding:23px}.mx-counseling-page{padding:17px!important}}
+
+/* MURABBI MENTEE TYPOGRAPHY REFINEMENT — clearer hierarchy and editorial headings */
+.murabbi-role-mentee .murabbi-portal-content{
+  font-family: Inter, "Aptos", "Segoe UI", sans-serif !important;
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: .005em;
+  color: #233b32;
+}
+.murabbi-role-mentee .murabbi-portal-content h1,
+.murabbi-role-mentee .murabbi-portal-content h2,
+.murabbi-role-mentee .murabbi-portal-content h3,
+.murabbi-role-mentee .murabbi-portal-content h4{
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif !important;
+  color: #153d31;
+  text-wrap: balance;
+}
+.murabbi-role-mentee .murabbi-portal-content h1{
+  font-size: clamp(2rem, 3.3vw, 2.85rem) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.045em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentee .murabbi-portal-content h2{
+  font-size: clamp(1.55rem, 2.4vw, 2rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.035em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentee .murabbi-portal-content h3{
+  font-size: 1.18rem !important;
+  line-height: 1.32 !important;
+  letter-spacing: -.02em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentee .murabbi-portal-content h4{
+  font-size: 1rem !important;
+  line-height: 1.4 !important;
+  letter-spacing: -.01em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentee .murabbi-portal-content p{
+  font-size: .92rem;
+  line-height: 1.75;
+}
+.murabbi-role-mentee .murabbi-portal-content label,
+.murabbi-role-mentee .murabbi-portal-content th{
+  font-size: .82rem !important;
+  line-height: 1.5;
+  font-weight: 700 !important;
+  letter-spacing: .015em;
+}
+.murabbi-role-mentee .murabbi-portal-content button,
+.murabbi-role-mentee .murabbi-portal-content input,
+.murabbi-role-mentee .murabbi-portal-content select,
+.murabbi-role-mentee .murabbi-portal-content textarea{
+  font-family: Inter, "Aptos", "Segoe UI", sans-serif !important;
+  font-size: .88rem;
+  letter-spacing: 0;
+}
+.murabbi-role-mentee .murabbi-portal-sidebar button{font-size: .88rem !important;font-weight: 650 !important;letter-spacing: .005em !important}
+.murabbi-role-mentee .murabbi-portal-topbar h3{font-family:Inter,"Segoe UI",sans-serif!important;font-size:.82rem!important;letter-spacing:.09em!important}
+.mx-welcome h1{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif!important;font-size:clamp(2.25rem,3.6vw,3.15rem)!important;line-height:1.08!important;letter-spacing:-.045em!important;font-weight:650!important}
+.mx-welcome h1 strong{font-weight:800!important}
+.mx-welcome p{font-size:.96rem!important;line-height:1.8!important;max-width:560px}
+.mx-kicker,.mx-library-hero .mx-kicker{font-family:Inter,"Segoe UI",sans-serif!important;font-size:.7rem!important;letter-spacing:.16em!important;font-weight:800!important;text-transform:uppercase}
+.mx-progress-intro h2,.mx-library-heading h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif!important;font-size:clamp(1.45rem,2vw,1.8rem)!important;letter-spacing:-.035em!important;line-height:1.2!important}
+.mx-panel h3,.mx-recording-body h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif!important;font-size:1.18rem!important;letter-spacing:-.02em!important;line-height:1.3!important}
+.mx-stat span,.mx-stat small,.mx-muted,.mx-goal-info small,.mx-session-row small,.mx-library-meta span{font-size:.78rem!important;line-height:1.55!important}
+.mx-stat strong{font-size:1.8rem!important;font-weight:750!important;letter-spacing:-.045em!important}
+.mx-goal-info b,.mx-session-row b,.mx-recording-body h3{font-size:.98rem!important;line-height:1.4!important}
+.mx-library-hero h1{font-size:clamp(2rem,3vw,2.65rem)!important;letter-spacing:-.045em!important;line-height:1.1!important}
+.mx-library-hero p{font-size:.94rem!important;line-height:1.75!important}
+.mx-counseling-page h2{font-size:clamp(1.8rem,2.8vw,2.3rem)!important;letter-spacing:-.04em!important}
+.mx-counseling-page form label,.mx-settings-page label{font-size:.82rem!important;letter-spacing:.02em!important}
+.mx-settings-page h3{font-size:1.2rem!important;letter-spacing:-.02em!important}
+@media(max-width:760px){
+ .murabbi-role-mentee .murabbi-portal-content h1{font-size:2rem!important}
+ .murabbi-role-mentee .murabbi-portal-content h2{font-size:1.55rem!important}
+ .mx-welcome h1{font-size:2.2rem!important}
+ .murabbi-role-mentee .murabbi-portal-content p{font-size:.88rem}
+}
+
+/* ==========================================================
+   MURABBI MENTEE DASHBOARD — CARD VISIBILITY + LAYOUT PASS
+   Scoped to the mentee dashboard so other portals are untouched.
+   ========================================================== */
+.murabbi-role-mentee .mx-dashboard{
+  --mx-card-ink:#142f27; --mx-card-muted:#53675d; --mx-card-soft:#718178;
+  gap:24px !important; max-width:1500px; margin:0 auto;
+}
+.murabbi-role-mentee .mx-dashboard .mx-welcome{
+  min-height:252px !important; grid-template-columns:minmax(0,1.45fr) minmax(230px,.65fr) !important;
+  border-radius:26px !important; box-shadow:0 20px 48px rgba(7,58,49,.18) !important;
+}
+.murabbi-role-mentee .mx-dashboard .mx-welcome-copy{padding:38px 42px !important}
+.murabbi-role-mentee .mx-dashboard .mx-welcome h1{font-size:clamp(2.35rem,3.8vw,3.35rem)!important;line-height:1.08!important;max-width:720px}
+.murabbi-role-mentee .mx-dashboard .mx-welcome p{font-size:1rem!important;line-height:1.8!important;color:#e4f0e9!important;max-width:600px}
+.murabbi-role-mentee .mx-dashboard .mx-kicker{font-size:.72rem!important;line-height:1.4!important;letter-spacing:.15em!important;font-weight:850!important;color:#92733b}
+.murabbi-role-mentee .mx-dashboard .mx-welcome .mx-kicker{color:#c6e0ce!important}
+.murabbi-role-mentee .mx-dashboard .mx-progress-panel{
+  grid-template-columns:minmax(230px,1fr) 150px minmax(250px,1.1fr)!important;
+  gap:30px!important;padding:27px 30px!important;border:1px solid #dce6dc!important;
+  border-radius:22px!important;box-shadow:0 12px 30px rgba(23,55,39,.065)!important;
+}
+.murabbi-role-mentee .mx-dashboard .mx-progress-intro h2{font-size:clamp(1.55rem,2vw,1.9rem)!important;color:#163d30!important;line-height:1.22!important}
+.murabbi-role-mentee .mx-dashboard .mx-progress-intro p{font-size:.94rem!important;line-height:1.75!important;color:#52675b!important}
+.murabbi-role-mentee .mx-dashboard .mx-category>div:first-child{font-size:.9rem!important;gap:10px!important}
+.murabbi-role-mentee .mx-dashboard .mx-category>div:first-child span{font-size:.75rem!important;color:#718579!important}
+.murabbi-role-mentee .mx-dashboard .mx-category b{font-size:.92rem!important;color:#294b3b!important;font-weight:750!important}
+.murabbi-role-mentee .mx-dashboard .mx-category strong{font-size:.9rem!important;color:#176346!important;font-weight:850!important}
+.murabbi-role-mentee .mx-dashboard .mx-track{height:8px!important;background:#e8eee7!important}
+.murabbi-role-mentee .mx-dashboard .mx-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+.murabbi-role-mentee .mx-dashboard .mx-stat{
+  min-height:116px!important;padding:20px!important;gap:15px!important;border:1px solid #dfe8df!important;
+  border-radius:20px!important;box-shadow:0 9px 24px rgba(23,55,39,.055)!important;
+  transition:transform .2s ease,box-shadow .2s ease!important;
+}
+.murabbi-role-mentee .mx-dashboard .mx-stat:hover{transform:translateY(-3px);box-shadow:0 15px 30px rgba(23,55,39,.09)!important}
+.murabbi-role-mentee .mx-dashboard .mx-stat-icon{width:48px!important;height:48px!important;border-radius:16px!important}
+.murabbi-role-mentee .mx-dashboard .mx-stat span{font-size:.82rem!important;line-height:1.4!important;color:#52665b!important;font-weight:750!important;display:block!important}
+.murabbi-role-mentee .mx-dashboard .mx-stat strong{font-size:2rem!important;line-height:1.12!important;color:#173d30!important;font-weight:850!important;letter-spacing:-.045em!important}
+.murabbi-role-mentee .mx-dashboard .mx-stat small{font-size:.78rem!important;line-height:1.45!important;color:#718178!important}
+.murabbi-role-mentee .mx-dashboard .mx-main-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;gap:20px!important;align-items:stretch}
+.murabbi-role-mentee .mx-dashboard .mx-panel{
+  padding:25px 26px!important;border:1px solid #dce6dc!important;border-radius:22px!important;
+  box-shadow:0 12px 30px rgba(23,55,39,.055)!important;position:relative;overflow:hidden;
+}
+.murabbi-role-mentee .mx-dashboard .mx-panel:before{content:"";position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#17664d,#c8a45e 78%,#e8dfc8)}
+.murabbi-role-mentee .mx-dashboard .mx-panel>header{align-items:center!important;margin-bottom:20px!important;padding-bottom:16px!important;border-bottom:1px solid #e9eee8!important}
+.murabbi-role-mentee .mx-dashboard .mx-panel>header .mx-kicker{font-size:.68rem!important;color:#947744!important}
+.murabbi-role-mentee .mx-dashboard .mx-panel h3{font-family:Inter,"Segoe UI",sans-serif!important;font-size:1.22rem!important;line-height:1.35!important;font-weight:800!important;letter-spacing:-.025em!important;color:#173d30!important}
+.murabbi-role-mentee .mx-dashboard .mx-panel h3 svg{width:21px;height:21px;color:#17664d!important}
+.murabbi-role-mentee .mx-dashboard .mx-panel>header>button{font-size:.84rem!important;font-weight:800!important;color:#176346!important;padding:8px 10px!important;border-radius:9px!important;background:#eff6ef!important}
+.murabbi-role-mentee .mx-dashboard .mx-goal-row,.murabbi-role-mentee .mx-dashboard .mx-session-row{
+  gap:14px!important;padding:15px 10px!important;border:1px solid transparent!important;border-bottom:1px solid #edf1eb!important;
+  border-radius:12px!important;transition:background .18s ease,border-color .18s ease!important;
+}
+.murabbi-role-mentee .mx-dashboard .mx-goal-row:hover,.murabbi-role-mentee .mx-dashboard .mx-session-row:hover{background:#f7faf6!important;border-color:#e7eee5!important}
+.murabbi-role-mentee .mx-dashboard .mx-goal-check{width:34px!important;height:34px!important;background:#f0f6f0!important;color:#276b4c!important;font-size:.82rem!important;font-weight:800!important}
+.murabbi-role-mentee .mx-dashboard .mx-goal-info b{font-size:.98rem!important;line-height:1.45!important;color:#1d3d30!important;font-weight:800!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.murabbi-role-mentee .mx-dashboard .mx-goal-info small{font-size:.8rem!important;line-height:1.45!important;color:#617368!important;font-weight:600!important}
+.murabbi-role-mentee .mx-dashboard .mx-goal-row>strong{font-size:.88rem!important;color:#176346!important;font-weight:850!important}
+.murabbi-role-mentee .mx-dashboard .mx-session-info b{font-size:1rem!important;line-height:1.4!important;color:#1a3d30!important;font-weight:800!important;white-space:normal!important}
+.murabbi-role-mentee .mx-dashboard .mx-session-info span{font-size:.88rem!important;line-height:1.45!important;color:#52685c!important;font-weight:650!important}
+.murabbi-role-mentee .mx-dashboard .mx-session-info small{font-size:.78rem!important;line-height:1.45!important;color:#718178!important;font-weight:650!important}
+.murabbi-role-mentee .mx-dashboard .mx-date-tile{width:50px!important;height:55px!important;border-radius:14px!important;background:#eaf4eb!important;color:#1b6245!important}
+.murabbi-role-mentee .mx-dashboard .mx-date-tile b{font-size:1.2rem!important;font-weight:850!important}
+.murabbi-role-mentee .mx-dashboard .mx-date-tile span{font-size:.7rem!important;font-weight:850!important}
+.murabbi-role-mentee .mx-dashboard .mx-session-dot{font-size:.72rem!important;padding:7px 10px!important;background:#e8f4eb!important;color:#236746!important}
+.murabbi-role-mentee .mx-dashboard .mx-empty{min-height:190px!important;gap:10px!important;padding:20px!important;text-align:center}
+.murabbi-role-mentee .mx-dashboard .mx-empty b{font-size:1rem!important;color:#1c4031!important;font-weight:800!important}
+.murabbi-role-mentee .mx-dashboard .mx-empty span{font-size:.88rem!important;line-height:1.6!important;color:#617267!important;max-width:320px}
+.murabbi-role-mentee .mx-dashboard .mx-empty button{font-size:.85rem!important;padding:10px 15px!important;border-radius:10px!important}
+.murabbi-role-mentee .mx-dashboard .mx-lower-grid{grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr)!important;gap:20px!important;align-items:stretch}
+.murabbi-role-mentee .mx-dashboard .mx-reflection-card{padding:26px!important;border:1px solid #dfE7d9!important;border-radius:22px!important;background:linear-gradient(145deg,#fffdf7,#f5f8f0)!important;box-shadow:0 12px 30px rgba(23,55,39,.055)!important}
+.murabbi-role-mentee .mx-dashboard .mx-reflection-card h3{font-size:1.45rem!important;line-height:1.25!important;color:#193d30!important;font-weight:800!important;letter-spacing:-.035em!important}
+.murabbi-role-mentee .mx-dashboard .mx-reflection-card p{font-size:.91rem!important;line-height:1.7!important;color:#586c5e!important}
+.murabbi-role-mentee .mx-dashboard .mx-reflection-card label{font-size:.82rem!important;line-height:1.5!important;color:#3c5848!important;font-weight:800!important}
+.murabbi-role-mentee .mx-dashboard .mx-reflection-card select,.murabbi-role-mentee .mx-dashboard .mx-reflection-card textarea{font-size:.9rem!important;color:#203b2f!important;background:#fff!important;border:1px solid #dce6d9!important;border-radius:11px!important;padding:12px 13px!important;line-height:1.5!important;width:100%!important}
+.murabbi-role-mentee .mx-dashboard .mx-reflection-card textarea::placeholder{color:#87968a!important;opacity:1}
+.murabbi-role-mentee .mx-dashboard .mx-reflection-card>button{font-size:.88rem!important;font-weight:800!important;padding:12px 16px!important;border-radius:11px!important}
+.murabbi-role-mentee .mx-dashboard .mx-quote{padding:18px 22px!important;border:1px solid #e2e9dd!important;border-radius:16px!important;background:#f0f5ed!important;color:#315443!important;font-size:.96rem!important}
+.murabbi-role-mentee .mx-dashboard .mx-quote small{font-size:.78rem!important;color:#718178!important}
+@media(max-width:1050px){
+ .murabbi-role-mentee .mx-dashboard .mx-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .murabbi-role-mentee .mx-dashboard .mx-progress-panel{grid-template-columns:1fr 130px!important}
+ .murabbi-role-mentee .mx-dashboard .mx-progress-categories{grid-column:1/-1}
+}
+@media(max-width:760px){
+ .murabbi-role-mentee .mx-dashboard{gap:17px!important}
+ .murabbi-role-mentee .mx-dashboard .mx-welcome{grid-template-columns:1fr!important;min-height:0!important}
+ .murabbi-role-mentee .mx-dashboard .mx-welcome-copy{padding:27px 24px!important}
+ .murabbi-role-mentee .mx-dashboard .mx-welcome-art{min-height:145px!important}
+ .murabbi-role-mentee .mx-dashboard .mx-progress-panel{grid-template-columns:1fr!important;padding:22px!important;gap:18px!important}
+ .murabbi-role-mentee .mx-dashboard .mx-progress-ring{border:0;border-top:1px solid #e8ece5;border-bottom:1px solid #e8ece5;padding:14px 0}
+ .murabbi-role-mentee .mx-dashboard .mx-progress-categories{grid-column:auto}
+ .murabbi-role-mentee .mx-dashboard .mx-main-grid,.murabbi-role-mentee .mx-dashboard .mx-lower-grid{grid-template-columns:1fr!important}
+ .murabbi-role-mentee .mx-dashboard .mx-panel,.murabbi-role-mentee .mx-dashboard .mx-reflection-card{padding:20px!important}
+}
+@media(max-width:480px){
+ .murabbi-role-mentee .mx-dashboard .mx-stat-grid{grid-template-columns:1fr!important}
+ .murabbi-role-mentee .mx-dashboard .mx-stat{min-height:96px!important}
+ .murabbi-role-mentee .mx-dashboard .mx-panel>header{align-items:flex-start!important;flex-direction:column!important}
+ .murabbi-role-mentee .mx-dashboard .mx-session-row{align-items:flex-start!important;flex-wrap:wrap}
+}
+
+/* MURABBI MENTEE DASHBOARD V2 — structural redesign, high-contrast card typography */
+.murabbi-role-mentee .mx-dashboard-v2{--mx2-ink:#17382e;--mx2-body:#42594e;--mx2-muted:#65786d;--mx2-line:#e2e9e1;gap:26px!important;max-width:1480px!important;color:var(--mx2-ink)!important}
+.mx-dashboard-v2 *{box-sizing:border-box}
+.mx-dashboard-v2 .mx2-eyebrow{display:block!important;font-size:11px!important;line-height:1.4!important;font-weight:850!important;letter-spacing:.16em!important;color:#9a7840!important;text-transform:uppercase!important}
+.mx-dashboard-v2 .mx2-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(260px,.7fr);min-height:285px;overflow:hidden;border-radius:28px;background:linear-gradient(115deg,#082f29 0%,#0b5544 58%,#1b7258 100%);color:#fff;box-shadow:0 22px 48px rgba(9,61,47,.16)}
+.mx-dashboard-v2 .mx2-hero-copy{align-self:center;padding:44px 48px;position:relative;z-index:2}
+.mx-dashboard-v2 .mx2-hero .mx2-eyebrow{color:#c9dcca!important}
+.mx-dashboard-v2 .mx2-hero h1{font-family:Georgia,'Times New Roman',serif!important;font-size:clamp(36px,4vw,54px)!important;line-height:1.08!important;letter-spacing:-.045em!important;color:#fff!important;font-weight:500!important;margin:17px 0 13px!important}
+.mx-dashboard-v2 .mx2-hero h1 em{font-style:normal;color:#f1d89e!important;font-weight:700!important}
+.mx-dashboard-v2 .mx2-hero p{max-width:610px!important;color:#e1eee6!important;font-size:16px!important;line-height:1.75!important;margin:0 0 24px!important}
+.mx-dashboard-v2 .mx2-primary{display:inline-flex!important;align-items:center!important;gap:10px!important;padding:13px 19px!important;border:0!important;border-radius:999px!important;background:#f0d79e!important;color:#183a2e!important;font-size:14px!important;font-weight:850!important;cursor:pointer}
+.mx-dashboard-v2 .mx2-hero-art{position:relative;min-height:250px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 78%,rgba(236,203,133,.22),transparent 42%)}
+.mx-dashboard-v2 .mx2-sun{position:absolute;width:205px;height:205px;border:1px solid rgba(243,222,174,.4);border-radius:50%;top:26px;left:50%;transform:translateX(-50%);box-shadow:0 0 0 22px rgba(243,222,174,.045),0 0 0 48px rgba(243,222,174,.035)}
+.mx-dashboard-v2 .mx2-arch{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:140px;height:135px;border-radius:80px 80px 8px 8px;background:linear-gradient(145deg,#e6d3a7,#a98c58);display:grid;place-items:center;box-shadow:0 20px 40px rgba(0,0,0,.15)}
+.mx-dashboard-v2 .mx2-arch:before{content:'';position:absolute;inset:16px 18px 0;border:1px solid rgba(255,255,255,.5);border-bottom:0;border-radius:65px 65px 0 0}
+.mx-dashboard-v2 .mx2-arch span{font-size:43px;color:#fff4d7}
+.mx-dashboard-v2 .mx2-art-caption{position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:9px;color:#f5e9cb;font-size:10px;font-weight:800;letter-spacing:.17em}
+.mx-dashboard-v2 .mx2-art-caption i{width:3px;height:3px;background:#d9bd7c;border-radius:50%}
+.mx-dashboard-v2 .mx2-hero-index{position:absolute;right:24px;top:20px;color:#e6d4a7;font-size:13px;font-weight:850;letter-spacing:.08em}.mx-dashboard-v2 .mx2-hero-index span{font-size:9px;color:#c0d4c6}
+.mx-dashboard-v2 .mx2-overview-head{display:flex;justify-content:space-between;align-items:end;gap:20px}.mx-dashboard-v2 .mx2-overview-head h2,.mx-dashboard-v2 .mx2-progress-copy h2{font-family:Georgia,'Times New Roman',serif!important;font-size:30px!important;line-height:1.2!important;letter-spacing:-.035em!important;color:#173b30!important;margin:8px 0 6px!important}.mx-dashboard-v2 .mx2-overview-head p,.mx-dashboard-v2 .mx2-progress-copy p{font-size:15px!important;line-height:1.65!important;color:#607267!important;margin:0!important}.mx-dashboard-v2 .mx2-overview-note{display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #e4e9df;border-radius:999px;background:#fff;color:#52685a;font-size:13px;font-weight:700}
+.mx-dashboard-v2 .mx2-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.mx-dashboard-v2 .mx2-metric{min-height:174px;padding:21px 22px!important;border:1px solid var(--mx2-line)!important;border-radius:20px!important;background:#fff!important;box-shadow:0 10px 28px rgba(24,58,42,.045)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;transition:transform .2s,box-shadow .2s}.mx-dashboard-v2 .mx2-metric:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(24,58,42,.09)!important}.mx-dashboard-v2 .mx2-metric-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.mx-dashboard-v2 .mx2-metric-index{font-size:10px!important;color:#8c9b90!important;font-weight:850!important;letter-spacing:.12em}.mx-dashboard-v2 .mx2-metric-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#eaf3eb;color:#24664c}.mx-dashboard-v2 .mx2-metric strong{display:block!important;font-size:36px!important;line-height:1.05!important;color:#173c30!important;font-weight:850!important;letter-spacing:-.05em!important;margin:0 0 7px!important}.mx-dashboard-v2 .mx2-metric b{display:block!important;font-size:15px!important;line-height:1.35!important;color:#29483a!important;font-weight:800!important}.mx-dashboard-v2 .mx2-metric small{display:block!important;font-size:12px!important;line-height:1.5!important;color:#6b7c71!important;margin-top:4px!important}.mx-dashboard-v2 .mx2-lavender .mx2-metric-icon{background:#f0ebfa;color:#7255a4}.mx-dashboard-v2 .mx2-peach .mx2-metric-icon{background:#fff0e5;color:#b76e36}.mx-dashboard-v2 .mx2-gold .mx2-metric-icon{background:#fbf2dd;color:#a47a2f}
+.mx-dashboard-v2 .mx2-progress-card{display:grid;grid-template-columns:minmax(220px,1fr) 180px minmax(250px,1.1fr);align-items:center;gap:28px;padding:30px 34px;border:1px solid #dfe8dd;border-radius:24px;background:linear-gradient(115deg,#fff 0%,#f7faf5 100%);box-shadow:0 12px 30px rgba(24,58,42,.045)}.mx-dashboard-v2 .mx2-progress-copy h2{font-size:27px!important}.mx-dashboard-v2 .mx2-progress-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:17px}.mx-dashboard-v2 .mx2-progress-legend span{display:flex;align-items:center;gap:7px;color:#64766b;font-size:11px;font-weight:700}.mx-dashboard-v2 .mx2-progress-legend i{width:8px;height:8px;border-radius:50%;background:#3b8b66}.mx-dashboard-v2 .mx2-progress-legend span+span i{background:#d6bd83}.mx-dashboard-v2 .mx2-progress-score{display:flex;align-items:center;flex-direction:column;gap:5px;padding:0 18px;border-left:1px solid #e4eae2;border-right:1px solid #e4eae2}.mx-dashboard-v2 .mx2-progress-score b{font-size:13px!important;color:#29483a!important;font-weight:800!important}.mx-dashboard-v2 .mx2-progress-score small{font-size:11px!important;color:#738278!important}.mx-dashboard-v2 .mx2-category-list{display:grid;gap:18px}.mx-dashboard-v2 .mx2-category>div:first-child{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}.mx-dashboard-v2 .mx2-category span{font-size:13px!important;color:#405a4b!important;font-weight:750!important}.mx-dashboard-v2 .mx2-category b{font-size:13px!important;color:#176448!important;font-weight:850!important}.mx-dashboard-v2 .mx2-bar{height:9px!important;border-radius:99px!important;background:#e8eee6!important;overflow:hidden}.mx-dashboard-v2 .mx2-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#75b58c,#17674f)}
+.mx-dashboard-v2 .mx2-workspace{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:20px;align-items:stretch}.mx-dashboard-v2 .mx2-content-card{min-width:0;padding:27px 28px!important;border:1px solid #dfe8df!important;border-radius:23px!important;background:#fff!important;box-shadow:0 12px 30px rgba(24,58,42,.05)!important}.mx-dashboard-v2 .mx2-card-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:20px!important;margin-bottom:7px!important;border-bottom:1px solid #edf1eb!important}.mx-dashboard-v2 .mx2-card-header h3{display:flex!important;align-items:center!important;gap:9px!important;font-family:Georgia,'Times New Roman',serif!important;font-size:24px!important;line-height:1.25!important;color:#183c30!important;font-weight:700!important;letter-spacing:-.025em!important;margin:7px 0 5px!important}.mx-dashboard-v2 .mx2-card-header h3 svg{color:#287453!important;flex:none}.mx-dashboard-v2 .mx2-card-header p{font-size:13px!important;line-height:1.5!important;color:#68796e!important;margin:0!important}.mx-dashboard-v2 .mx2-card-header>button{display:inline-flex!important;align-items:center!important;gap:6px!important;flex:none;border:1px solid #dce8dd!important;border-radius:999px!important;padding:9px 12px!important;background:#f7faf6!important;color:#246448!important;font-size:12px!important;font-weight:850!important;cursor:pointer}.mx-dashboard-v2 .mx2-goal{display:grid;grid-template-columns:40px minmax(0,1fr) 48px;align-items:center;gap:14px;padding:17px 0!important;border-bottom:1px solid #edf1eb!important}.mx-dashboard-v2 .mx2-goal:last-child{border-bottom:0}.mx-dashboard-v2 .mx2-goal-number{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#eff5ef;color:#4c7960;font-size:12px;font-weight:850}.mx-dashboard-v2 .mx2-goal-number.is-done{background:#e3f3e8;color:#24734c}.mx-dashboard-v2 .mx2-goal-main{min-width:0;display:grid;gap:5px}.mx-dashboard-v2 .mx2-goal-main>b{font-size:15px!important;line-height:1.45!important;color:#1e3d30!important;font-weight:850!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}.mx-dashboard-v2 .mx2-goal-main>span{font-size:12px!important;line-height:1.4!important;color:#68796e!important;font-weight:650!important}.mx-dashboard-v2 .mx2-goal-main .mx2-bar{height:6px!important;margin-top:4px}.mx-dashboard-v2 .mx2-goal>strong{font-size:13px!important;color:#216849!important;font-weight:850!important;text-align:right}
+.mx-dashboard-v2 .mx2-session{display:grid;grid-template-columns:55px minmax(0,1fr) auto;align-items:center;gap:14px;padding:17px 0!important;border-bottom:1px solid #edf1eb!important}.mx-dashboard-v2 .mx2-session:last-child{border-bottom:0}.mx-dashboard-v2 .mx2-date{width:53px;height:59px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:15px;background:#edf5ed;color:#205d43}.mx-dashboard-v2 .mx2-date b{font-size:22px!important;line-height:1!important;font-weight:850!important}.mx-dashboard-v2 .mx2-date span{font-size:10px!important;line-height:1.2!important;font-weight:850!important;text-transform:uppercase!important;margin-top:4px!important}.mx-dashboard-v2 .mx2-session-main{display:grid;gap:4px;min-width:0}.mx-dashboard-v2 .mx2-session-main>b{font-size:15px!important;line-height:1.4!important;color:#1d3d30!important;font-weight:850!important;white-space:normal!important;overflow-wrap:anywhere}.mx-dashboard-v2 .mx2-session-main>span{font-size:13px!important;line-height:1.4!important;color:#50695a!important;font-weight:700!important}.mx-dashboard-v2 .mx2-session-main>small{display:flex;align-items:center;gap:7px;font-size:11px!important;color:#718178!important;font-weight:650!important}.mx-dashboard-v2 .mx2-session-main>small i{width:3px;height:3px;background:#9aab9d;border-radius:50%}.mx-dashboard-v2 .mx2-session-tag{padding:7px 9px;border-radius:99px;background:#edf6ee;color:#286b49;font-size:9px!important;font-weight:900!important;letter-spacing:.08em!important;white-space:nowrap}
+.mx-dashboard-v2 .mx2-empty{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#377458}.mx-dashboard-v2 .mx2-empty b{font-size:17px!important;color:#244b38!important;font-weight:850!important}.mx-dashboard-v2 .mx2-empty p{font-size:13px!important;line-height:1.6!important;color:#68796e!important;margin:0!important}.mx-dashboard-v2 .mx2-empty button{border:0;border-radius:999px;background:#e8f3e9;color:#216344;padding:11px 16px;font-size:12px;font-weight:850;cursor:pointer}
+.mx-dashboard-v2 .mx2-bottom-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px;align-items:stretch}.mx-dashboard-v2 .mx2-achievements .ms-achievements{border:0!important;box-shadow:none!important;padding:0!important}.mx-dashboard-v2 .mx2-reflection{position:relative;overflow:hidden;padding:28px!important;border-radius:23px!important;background:linear-gradient(145deg,#0a4035,#0d5b48)!important;color:#fff!important;box-shadow:0 14px 32px rgba(7,58,49,.13)!important}.mx-dashboard-v2 .mx2-reflection:after{content:'✧';position:absolute;right:18px;top:-12px;font-size:120px;color:rgba(231,208,151,.1);pointer-events:none}.mx-dashboard-v2 .mx2-reflection-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.1);color:#f0d69b;margin-bottom:18px}.mx-dashboard-v2 .mx2-reflection .mx2-eyebrow{color:#e3cd99!important}.mx-dashboard-v2 .mx2-reflection h3{font-family:Georgia,'Times New Roman',serif!important;font-size:27px!important;line-height:1.2!important;color:#fff!important;margin:9px 0!important}.mx-dashboard-v2 .mx2-reflection p{font-size:14px!important;line-height:1.7!important;color:#d8e9df!important;margin:0 0 18px!important}.mx-dashboard-v2 .mx2-reflection label{display:block!important;font-size:12px!important;color:#f0f4ee!important;font-weight:800!important;margin:12px 0 7px!important}.mx-dashboard-v2 .mx2-reflection select,.mx-dashboard-v2 .mx2-reflection textarea{display:block!important;width:100%!important;padding:12px 13px!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:11px!important;background:#fff!important;color:#183b2e!important;font-size:14px!important;line-height:1.5!important}.mx-dashboard-v2 .mx2-reflection textarea{margin-top:9px!important;resize:vertical;min-height:86px}.mx-dashboard-v2 .mx2-reflection textarea::placeholder{color:#7c8c82!important;opacity:1}.mx-dashboard-v2 .mx2-reflection>button{display:inline-flex!important;align-items:center!important;gap:8px!important;margin-top:12px!important;padding:12px 16px!important;border:0!important;border-radius:999px!important;background:#f0d79e!important;color:#183b2e!important;font-size:13px!important;font-weight:850!important;cursor:pointer}.mx-dashboard-v2 .mx2-reflection>small{display:block!important;margin-top:10px!important;color:#d4e5d9!important;font-size:11px!important}.mx-dashboard-v2 .mx2-quote{display:flex;justify-content:center;align-items:center;gap:13px;padding:12px;color:#526d5d;font-size:14px;font-family:Georgia,'Times New Roman',serif}.mx-dashboard-v2 .mx2-quote small{font-family:Inter,Arial,sans-serif;font-size:10px;color:#9a8253;font-weight:850;letter-spacing:.12em}
+@media(max-width:1100px){.mx-dashboard-v2 .mx2-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mx-dashboard-v2 .mx2-progress-card{grid-template-columns:1fr 150px}.mx-dashboard-v2 .mx2-category-list{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(max-width:760px){.mx-dashboard-v2{gap:18px!important}.mx-dashboard-v2 .mx2-hero{grid-template-columns:1fr;min-height:0}.mx-dashboard-v2 .mx2-hero-copy{padding:30px 25px}.mx-dashboard-v2 .mx2-hero h1{font-size:36px!important}.mx-dashboard-v2 .mx2-hero p{font-size:14px!important}.mx-dashboard-v2 .mx2-hero-art{display:none}.mx-dashboard-v2 .mx2-hero-index{top:14px;right:15px}.mx-dashboard-v2 .mx2-overview-head{align-items:flex-start;flex-direction:column}.mx-dashboard-v2 .mx2-overview-head h2{font-size:26px!important}.mx-dashboard-v2 .mx2-overview-note{font-size:12px}.mx-dashboard-v2 .mx2-progress-card{grid-template-columns:1fr;padding:23px}.mx-dashboard-v2 .mx2-progress-score{border:0;border-top:1px solid #e4eae2;border-bottom:1px solid #e4eae2;padding:15px 0}.mx-dashboard-v2 .mx2-category-list{grid-column:auto;grid-template-columns:1fr}.mx-dashboard-v2 .mx2-workspace,.mx-dashboard-v2 .mx2-bottom-grid{grid-template-columns:1fr}.mx-dashboard-v2 .mx2-content-card,.mx-dashboard-v2 .mx2-reflection{padding:21px!important}}
+@media(max-width:480px){.mx-dashboard-v2 .mx2-metrics{grid-template-columns:1fr 1fr;gap:9px}.mx-dashboard-v2 .mx2-metric{min-height:145px;padding:14px!important}.mx-dashboard-v2 .mx2-metric strong{font-size:29px!important}.mx-dashboard-v2 .mx2-metric b{font-size:13px!important}.mx-dashboard-v2 .mx2-metric small{font-size:10px!important}.mx-dashboard-v2 .mx2-card-header{flex-direction:column}.mx-dashboard-v2 .mx2-card-header h3{font-size:21px!important}.mx-dashboard-v2 .mx2-session{grid-template-columns:48px minmax(0,1fr)}.mx-dashboard-v2 .mx2-session-tag{grid-column:2;justify-self:start}.mx-dashboard-v2 .mx2-goal{grid-template-columns:34px minmax(0,1fr) 38px;gap:9px}.mx-dashboard-v2 .mx2-goal-number{width:32px;height:32px}.mx-dashboard-v2 .mx2-quote{flex-direction:column;text-align:center}}
+
+/* MURABBI — unified mentee dashboard card system (Growth Dashboard is the master) */
+.murabbi-role-mentee .mx-dashboard-v2{
+  --mx-card-bg:linear-gradient(115deg,#ffffff 0%,#f7faf5 100%);
+  --mx-card-border:#dfe8dd;
+  --mx-card-shadow:0 10px 26px rgba(24,58,42,.055);
+  --mx-card-radius:20px;
+}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-card,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-content-card,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection{
+  background:var(--mx-card-bg)!important;
+  border:1px solid var(--mx-card-border)!important;
+  border-radius:var(--mx-card-radius)!important;
+  box-shadow:var(--mx-card-shadow)!important;
+  color:#17382e!important;
+}
+/* Compact proportions: same visual pattern, less wasted card space. */
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric{min-height:142px!important;padding:16px 18px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric-top{margin-bottom:8px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric-icon{width:35px!important;height:35px!important;border-radius:11px!important;background:#eaf3eb!important;color:#24664c!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-lavender .mx2-metric-icon,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-peach .mx2-metric-icon,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-gold .mx2-metric-icon{background:#eaf3eb!important;color:#24664c!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric strong{font-size:31px!important;margin-bottom:5px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric b{font-size:14px!important;color:#29483a!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric small{font-size:11px!important;color:#64766b!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-card{padding:22px 25px!important;gap:22px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-content-card{padding:20px 22px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-card-header{padding-bottom:13px!important;margin-bottom:4px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-card-header h3{font-size:21px!important;color:#183c30!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-goal{padding:12px 0!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-session{padding:12px 0!important}
+/* Reflection follows the exact same light card treatment instead of becoming a separate dark theme. */
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection{padding:20px 22px!important;position:relative;overflow:hidden}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection:after{color:rgba(38,103,73,.055)!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection-mark{background:#eaf3eb!important;color:#24664c!important;margin-bottom:12px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection .mx2-eyebrow{color:#9a7840!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection h3{color:#183c30!important;font-size:23px!important;margin:7px 0!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection p{color:#607267!important;font-size:13px!important;margin-bottom:12px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection label{color:#29483a!important;font-size:12px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection select,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection textarea{background:#fff!important;color:#183b2e!important;border:1px solid #dfe8dd!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection textarea::placeholder{color:#75857a!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection>button{background:#eaf3eb!important;color:#205d43!important;border:1px solid #d7e6d8!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection>small{color:#64766b!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-achievements .ms-achievements,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-achievements .ms-achievements>*{background:transparent!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-metric:hover{transform:translateY(-2px)!important;box-shadow:0 14px 30px rgba(24,58,42,.075)!important}
+@media(max-width:760px){
+ .murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-card,
+ .murabbi-role-mentee .mx-dashboard-v2 .mx2-content-card,
+ .murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection{padding:17px!important}
+ .murabbi-role-mentee .mx-dashboard-v2 .mx2-metric{min-height:126px!important;padding:13px!important}
+}
+@media(max-width:480px){
+ .murabbi-role-mentee .mx-dashboard-v2 .mx2-metric{min-height:118px!important}
+ .murabbi-role-mentee .mx-dashboard-v2 .mx2-metric strong{font-size:27px!important}
+}
+
+
+/* MURABBI MENTEE PORTAL — unified page polish + notification layering */
+.murabbi-role-mentee{--mentee-card-bg:linear-gradient(115deg,#fff 0%,#f7faf5 100%);--mentee-card-border:#dfe8dd;--mentee-card-shadow:0 10px 26px rgba(24,58,42,.055);--mentee-ink:#1c3e31;--mentee-muted:#65766b;--mentee-accent:#246448;font-family:Inter,"Segoe UI",Arial,sans-serif!important}
+.murabbi-role-mentee .murabbi-portal-sidebar{position:relative;z-index:2;flex:0 0 260px!important;width:260px!important;min-width:260px!important;height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(221,194,132,.35) transparent;padding:22px 17px!important}
+.murabbi-role-mentee .murabbi-portal-sidebar>div:first-child{min-height:100%;display:flex;flex-direction:column}
+.murabbi-role-mentee .murabbi-portal-sidebar>div:first-child>div:first-child{flex:none;padding:3px 0 20px!important;margin-bottom:17px!important}
+.murabbi-role-mentee .murabbi-portal-sidebar>div:first-child>div:first-child img{max-height:66px!important}
+.murabbi-role-mentee .murabbi-portal-sidebar>div:first-child>div:nth-child(2){gap:5px!important}
+.murabbi-role-mentee .murabbi-portal-sidebar button{min-height:43px!important;padding:10px 12px!important;gap:11px!important;border:1px solid transparent!important;border-radius:11px!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important;font-size:12.5px!important;line-height:1.35!important;font-weight:650!important;letter-spacing:0!important;color:#d8e7de!important;text-align:left!important;white-space:normal}
+.murabbi-role-mentee .murabbi-portal-sidebar button svg{width:17px;height:17px;flex:none;opacity:.92}
+.murabbi-role-mentee .murabbi-portal-sidebar button:hover{background:rgba(255,255,255,.085)!important;color:#fff!important;transform:translateX(1px)!important}
+.murabbi-role-mentee .murabbi-portal-sidebar button[style*="linear-gradient"]{background:linear-gradient(100deg,rgba(207,174,104,.24),rgba(255,255,255,.08))!important;color:#fff!important;border-color:rgba(230,205,151,.16)!important;box-shadow:inset 3px 0 #dfbd75!important}
+/* The topbar must sit above the scrolling page; overflow on the main shell must not clip menus. */
+.murabbi-role-mentee .murabbi-portal-main{position:relative;z-index:1;min-width:0;min-height:0;overflow:visible!important}
+.murabbi-role-mentee .murabbi-portal-topbar{position:relative!important;z-index:1000!important;flex:none;overflow:visible!important;isolation:isolate;padding-left:clamp(16px,2.4vw,34px)!important;padding-right:clamp(16px,2.4vw,34px)!important}
+.murabbi-role-mentee .murabbi-portal-topbar>div:last-child{position:relative;z-index:1002}
+.murabbi-role-mentee .murabbi-portal-topbar button[aria-label="Open notifications"],
+.murabbi-role-mentee .murabbi-portal-topbar button[aria-label="Open account profile"]{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.murabbi-role-mentee .murabbi-portal-topbar button[aria-label="Open notifications"]:hover,
+.murabbi-role-mentee .murabbi-portal-topbar button[aria-label="Open account profile"]:hover{border-color:#c6d9cc!important;box-shadow:0 5px 16px rgba(20,65,45,.08)}
+.murabbi-role-mentee .murabbi-portal-topbar>div:last-child>div[style*="position: absolute"]{z-index:1001!important}
+.murabbi-role-mentee .murabbi-portal-content{position:relative;z-index:0;min-height:0;flex:1 1 auto;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+.murabbi-role-mentee .murabbi-portal-content>div{width:100%;max-width:1540px}
+/* Shared professional typography: readable body text, clear headings and consistent ink. */
+.murabbi-role-mentee .murabbi-portal-content h1,.murabbi-role-mentee .murabbi-portal-content h2,.murabbi-role-mentee .murabbi-portal-content h3,.murabbi-role-mentee .murabbi-portal-content h4{font-family:Inter,"Segoe UI",Arial,sans-serif!important;letter-spacing:-.025em}
+.murabbi-role-mentee .murabbi-portal-content p{line-height:1.65}
+.murabbi-role-mentee .murabbi-portal-content small{line-height:1.5}
+.murabbi-role-mentee .mx-profile-stats article,
+.murabbi-role-mentee .mx-profile-columns>.mx-panel,
+.murabbi-role-mentee .mx-profile-note,
+.murabbi-role-mentee .mg-metric,
+.murabbi-role-mentee .mg-card,
+.murabbi-role-mentee .mg-goal,
+.murabbi-role-mentee .ms-achievements,
+.murabbi-role-mentee .mx-recording-card,
+.murabbi-role-mentee .mx-library-player,
+.murabbi-role-mentee .mx-booking-page>div>div[style],
+.murabbi-role-mentee .mx-settings-page>form,
+.murabbi-role-mentee .mx-settings-page>div,
+.murabbi-role-mentee .mx-counseling-page{border:1px solid var(--mentee-card-border)!important;border-radius:18px!important;background:var(--mentee-card-bg)!important;box-shadow:var(--mentee-card-shadow)!important;color:var(--mentee-ink)}
+/* Student profile */
+.murabbi-role-mentee .mx-profile-stats article{min-height:88px;padding:15px 17px!important;gap:12px}
+.murabbi-role-mentee .mx-profile-stats article>span{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#eaf3eb!important;color:#286849!important;flex:none}
+.murabbi-role-mentee .mx-profile-stats article small{font-size:11px!important;color:#65766b!important;font-weight:650}
+.murabbi-role-mentee .mx-profile-stats article b{font-size:23px!important;color:#1d4935!important;font-weight:850;line-height:1.2}
+.murabbi-role-mentee .mx-profile-columns{gap:18px}
+.murabbi-role-mentee .mx-profile-columns>.mx-panel{padding:21px 22px!important}
+.murabbi-role-mentee .mx-profile-columns .mx-panel h3{font-size:17px!important;color:#1d4935!important}
+.murabbi-role-mentee .mx-detail-grid{gap:17px 20px}
+.murabbi-role-mentee .mx-detail-grid small{font-size:10px!important;color:#78877d!important;letter-spacing:.07em}
+.murabbi-role-mentee .mx-detail-grid b{font-size:13px!important;color:#294b39!important;line-height:1.5}
+.murabbi-role-mentee .mx-mentor-contact>div,.murabbi-role-mentee .mx-mentor-contact a{font-size:12px!important;color:#42634f!important}
+.murabbi-role-mentee .mx-mentor-contact p,.murabbi-role-mentee .mx-no-mentor p{font-size:12px!important;color:#65766b!important}
+/* Goals & Tarbiyah */
+.murabbi-role-mentee .mg-page{gap:16px!important}
+.murabbi-role-mentee .mg-metric,.murabbi-role-mentee .mg-card,.murabbi-role-mentee .mg-goal{background:var(--mentee-card-bg)!important;border-color:var(--mentee-card-border)!important;border-radius:18px!important;box-shadow:var(--mentee-card-shadow)!important}
+.murabbi-role-mentee .mg-metric{padding:14px 16px!important;min-height:82px}
+.murabbi-role-mentee .mg-metric small,.murabbi-role-mentee .mg-muted,.murabbi-role-mentee .mg-help{font-size:12px!important;color:#65766b!important}
+.murabbi-role-mentee .mg-metric strong{font-size:23px!important;color:#1d4935!important}
+.murabbi-role-mentee .mg-card{padding:20px!important}
+.murabbi-role-mentee .mg-card-heading h3{font-size:16px!important;color:#1d4935!important}
+.murabbi-role-mentee .mg-goal{padding:17px!important;background:#fff!important}
+.murabbi-role-mentee .mg-goal-title h4{font-size:14px!important;color:#244b38!important}
+.murabbi-role-mentee .mg-goal-title p,.murabbi-role-mentee .mg-goal-progress span,.murabbi-role-mentee .mg-task{font-size:12px!important;color:#65766b!important}
+.murabbi-role-mentee .mg-tag{font-size:10px!important}
+/* AI Mentor chat */
+.murabbi-role-mentee .mx-ai-chat{height:min(720px,calc(100vh - 150px))!important;min-height:480px;border:1px solid var(--mentee-card-border)!important;border-radius:20px!important;background:var(--mentee-card-bg)!important;box-shadow:var(--mentee-card-shadow)!important;color:var(--mentee-ink)}
+.murabbi-role-mentee .mx-ai-chat>div:first-child{padding:15px 20px!important;background:#f2f7f1!important;border-bottom:1px solid var(--mentee-card-border)!important;flex-wrap:wrap}
+.murabbi-role-mentee .mx-ai-chat>div:first-child>span:first-child{font-size:13px!important;color:#284b38!important;font-weight:750!important}
+.murabbi-role-mentee .mx-ai-chat>div:nth-child(2){background:#fbfcf9!important;padding:24px!important}
+.murabbi-role-mentee .mx-ai-chat>div:nth-child(2)>div{font-size:14px!important;line-height:1.65!important;box-shadow:0 3px 12px rgba(24,58,42,.045)}
+.murabbi-role-mentee .mx-ai-chat form{background:#fff!important;padding:15px 18px!important;align-items:center}
+.murabbi-role-mentee .mx-ai-chat form input{min-width:0;font:inherit!important;color:#203f31!important}
+/* Achievements */
+.murabbi-role-mentee .mx-achievements-page .ms-achievements{padding:22px!important;background:var(--mentee-card-bg)!important;border:1px solid var(--mentee-card-border)!important;border-radius:20px!important;box-shadow:var(--mentee-card-shadow)!important}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-head h3{font-size:20px!important;color:#1d4935!important}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-head p{font-size:13px!important;color:#65766b!important}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-slide{background:#f2f7f1!important;border:1px solid #dfe8dd!important}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-body h4{font-size:18px!important;color:#244b38!important}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-body p,.murabbi-role-mentee .mx-achievements-page .ms-ach-body small{font-size:12px!important;color:#65766b!important}
+.murabbi-role-mentee .mx-achievements-page .ms-mini-ach{background:#fff!important;border:1px solid #dfe8dd!important;color:#526b5b!important}
+.murabbi-role-mentee .mx-achievements-page .ms-mini-ach.earned{background:#edf5ed!important;border-color:#cfe0d0!important;color:#245f43!important}
+/* Community Programs */
+.murabbi-role-mentee .mx-community-page{display:grid!important;gap:17px!important;color:#294b39!important}
+.murabbi-role-mentee .mx-community-page>section{padding:21px!important;border:1px solid var(--mentee-card-border)!important;border-radius:18px!important;background:var(--mentee-card-bg)!important;box-shadow:var(--mentee-card-shadow)!important}
+.murabbi-role-mentee .mx-community-page h2,.murabbi-role-mentee .mx-community-page h3,.murabbi-role-mentee .mx-community-page h4{color:#1d4935!important;font-size:16px!important}
+.murabbi-role-mentee .mx-community-page p,.murabbi-role-mentee .mx-community-page small{color:#65766b!important;font-size:12px!important;line-height:1.6}
+.murabbi-role-mentee .mx-community-page>section:first-child>div:last-child>div{background:#fff!important;border:1px solid #dfe8dd!important;border-radius:12px!important;min-width:145px!important}
+.murabbi-role-mentee .mx-community-page>section:first-child>div:last-child>div small{font-size:11px!important}
+.murabbi-role-mentee .mx-community-page>section:first-child>div:last-child>div div{font-size:22px!important;color:#1d4935!important}
+.murabbi-role-mentee .mx-community-page article{background:#fff!important;border:1px solid #dfe8dd!important;border-radius:14px!important;padding:17px!important}
+.murabbi-role-mentee .mx-community-page article h4{font-size:14px!important}
+.murabbi-role-mentee .mx-community-page table{color:#365443!important;font-size:12px!important}
+.murabbi-role-mentee .mx-community-page th{font-size:11px!important;color:#63766a!important}
+/* Session Library */
+.murabbi-role-mentee .mx-library-hero{border-radius:20px!important;box-shadow:var(--mentee-card-shadow)}
+.murabbi-role-mentee .mx-library-hero h1{font-size:clamp(25px,2.4vw,31px)!important}
+.murabbi-role-mentee .mx-library-hero p{font-size:13px!important;line-height:1.7!important}
+.murabbi-role-mentee .mx-library-notice{background:#f2f7f1!important;border-color:#dfe8dd!important;color:#65766b!important}
+.murabbi-role-mentee .mx-library-notice p{font-size:12px!important}
+.murabbi-role-mentee .mx-recording-card{background:var(--mentee-card-bg)!important}
+.murabbi-role-mentee .mx-recording-body h3{font-size:14px!important;color:#244b38!important}
+.murabbi-role-mentee .mx-recording-body p,.murabbi-role-mentee .mx-recording-body>small{font-size:11px!important;color:#65766b!important}
+/* Session booking */
+.murabbi-role-mentee .mx-booking-page{gap:18px!important}
+.murabbi-role-mentee .mx-booking-page>div{border-radius:18px!important}
+.murabbi-role-mentee .mx-booking-page>div[style]{background:var(--mentee-card-bg)!important;border-color:var(--mentee-card-border)!important;box-shadow:var(--mentee-card-shadow)!important}
+.murabbi-role-mentee .mx-booking-page h2,.murabbi-role-mentee .mx-booking-page h3{font-size:16px!important;color:#1d4935!important}
+.murabbi-role-mentee .mx-booking-page p,.murabbi-role-mentee .mx-booking-page label{font-size:12px!important;color:#65766b!important;line-height:1.6}
+.murabbi-role-mentee .mx-booking-page button{font-family:inherit!important;font-size:12px!important}
+/* Counseling Requests */
+.murabbi-role-mentee .mx-counseling-page{padding:22px!important;gap:16px 22px!important;max-width:none!important}
+.murabbi-role-mentee .mx-counseling-page h2{font-size:23px!important;color:#1d4935!important}
+.murabbi-role-mentee .mx-counseling-page>p{font-size:12px!important;color:#65766b!important;background:#f2f7f1!important}
+.murabbi-role-mentee .mx-counseling-page form{background:#fff!important;border:1px solid #dfe8dd!important;border-radius:15px!important;padding:18px!important}
+.murabbi-role-mentee .mx-counseling-page form label{font-size:12px!important;color:#405b49!important}
+.murabbi-role-mentee .mx-counseling-page form input,.murabbi-role-mentee .mx-counseling-page form select{font-size:13px!important;color:#203f31!important}
+.murabbi-role-mentee .mx-counseling-page h3{font-size:15px!important;color:#244b38!important}
+.murabbi-role-mentee .mx-counseling-page>div b{font-size:13px!important;color:#294b39!important}
+.murabbi-role-mentee .mx-counseling-page>div p{font-size:11px!important;color:#65766b!important}
+/* Settings */
+.murabbi-role-mentee .mx-settings-page{gap:17px!important}
+.murabbi-role-mentee .mx-settings-page>form,.murabbi-role-mentee .mx-settings-page>div{padding:21px!important;background:var(--mentee-card-bg)!important;border-color:var(--mentee-card-border)!important;border-radius:18px!important;box-shadow:var(--mentee-card-shadow)!important}
+.murabbi-role-mentee .mx-settings-page h3{font-size:17px!important;color:#1d4935!important}
+.murabbi-role-mentee .mx-settings-page label{font-size:11px!important;letter-spacing:.035em!important;color:#64766b!important;font-weight:750!important}
+.murabbi-role-mentee .mx-settings-page input,.murabbi-role-mentee .mx-settings-page select{font-size:13px!important;color:#203f31!important;min-height:42px}
+.murabbi-role-mentee .mx-settings-page p{font-size:12px!important;color:#65766b!important;line-height:1.6}
+.murabbi-role-mentee .mx-settings-page button{font-size:12px!important;min-height:38px}
+@media(max-width:900px){.murabbi-role-mentee .murabbi-portal-sidebar{flex-basis:230px!important;width:230px!important;min-width:230px!important}.murabbi-role-mentee .mx-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.murabbi-role-mentee .mx-community-page>section:first-child>div:last-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.murabbi-role-mentee .murabbi-portal-sidebar{flex:0 0 auto!important;width:100%!important;min-width:0!important;height:auto!important;overflow:visible!important}.murabbi-role-mentee .murabbi-portal-main{overflow:visible!important}.murabbi-role-mentee .murabbi-portal-topbar{z-index:1000!important}.murabbi-role-mentee .murabbi-portal-content{overflow:visible!important}.murabbi-role-mentee .mx-ai-chat{height:calc(100vh - 180px)!important;min-height:420px}.murabbi-role-mentee .mx-settings-page>form>div[style*="grid-template-columns"]{grid-template-columns:1fr!important}.murabbi-role-mentee .mx-booking-page>div>div[style*="grid-template-columns"]{grid-template-columns:1fr!important}}
+@media(max-width:520px){.murabbi-role-mentee .murabbi-portal-topbar h3{font-size:10px!important}.murabbi-role-mentee .murabbi-portal-topbar h3 span:last-child{font-size:10px!important}.murabbi-role-mentee .mx-profile-stats{grid-template-columns:1fr 1fr}.murabbi-role-mentee .mx-profile-stats article{padding:12px!important}.murabbi-role-mentee .mx-profile-stats article b{font-size:20px!important}.murabbi-role-mentee .mx-community-page>section{padding:15px!important}.murabbi-role-mentee .mx-achievements-page .ms-achievements{padding:15px!important}}
+
+/* MURABBI — high-contrast growth dashboard, achievement and learning surfaces */
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-card,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-content-card,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-achievements .ms-achievements{
+  background:linear-gradient(135deg,#ffffff 0%,#f4f8f2 100%)!important;
+  border:1px solid #d4e2d5!important;
+  color:#183b2e!important;
+  box-shadow:0 12px 30px rgba(19,61,42,.075)!important;
+}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-copy h2,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-card-header h3,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection h3{color:#163d2d!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-eyebrow{color:#8a682e!important;font-weight:850!important;letter-spacing:.13em!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-copy p,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-card-header p,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection p{color:#536b5d!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-session-card{background:linear-gradient(135deg,#edf6ef,#e2efe5)!important;border-color:#c7dccb!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-session-card .mx2-card-header{border-color:#cbdccf!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-session-card .mx2-card-header>button,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-session-card .mx2-empty button{background:#155b43!important;color:#fff!important;border-color:#155b43!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-empty{color:#244b38!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-empty b{color:#173e2d!important;font-size:15px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-empty p{color:#536b5d!important;font-size:13px!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-goal-main>b{color:#183e2e!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-goal-main>span{color:#526b5c!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-goal>strong{color:#145c40!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection{background:linear-gradient(135deg,#fffdf7,#f3f7ef)!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection label{color:#294b39!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection select,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection textarea{color:#173e2d!important;background:#fff!important;border:1px solid #cbdccf!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection>button{background:#155b43!important;color:#fff!important;border:1px solid #155b43!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-reflection>small{color:#526b5c!important}
+
+/* Achievement cards: legible milestone tiles and a full-screen reward moment */
+.murabbi-role-mentee .ms-achievements{background:linear-gradient(135deg,#fff,#f5f8f2)!important;border:1px solid #d6e2d5!important;border-radius:20px!important;padding:22px!important;color:#173d2d!important}
+.murabbi-role-mentee .ms-ach-head h3,.murabbi-role-mentee .ms-ach-body h4{color:#173d2d!important}
+.murabbi-role-mentee .ms-ach-head p,.murabbi-role-mentee .ms-ach-body p,.murabbi-role-mentee .ms-ach-body small{color:#52695b!important}
+.murabbi-role-mentee .ms-ach-slide{background:linear-gradient(120deg,#edf5ed,#e3efe5)!important;border:1px solid #cbdccb!important}
+.murabbi-role-mentee .ms-ach-slide>button{color:#145b40!important;border-color:#c2d6c5!important}
+.murabbi-role-mentee .ms-mini-ach{background:#fff!important;border:1px solid #d8e3d7!important;color:#365644!important;min-height:118px}
+.murabbi-role-mentee .ms-mini-ach b{color:#214833!important;font-size:12px!important}
+.murabbi-role-mentee .ms-mini-ach small{color:#64776a!important}
+.murabbi-role-mentee .ms-mini-ach.earned{background:#e8f4e9!important;border-color:#9dc9a7!important;color:#145b40!important}
+.ms-achievement-celebration{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:radial-gradient(circle at 50% 35%,rgba(32,105,72,.96),rgba(5,39,34,.985) 68%);color:#fff;animation:msCelebrateIn .35s ease both}
+.ms-celebration-shield{position:relative;width:132px;height:150px;display:grid;place-items:center;margin-bottom:22px;clip-path:polygon(50% 0,94% 17%,88% 68%,50% 100%,12% 68%,6% 17%);background:linear-gradient(145deg,#f8e4a8,#c99b43);filter:drop-shadow(0 14px 24px rgba(0,0,0,.25))}
+.ms-celebration-shield span{font-size:54px;filter:drop-shadow(0 2px 3px #805b22)}
+.ms-celebration-shield i{position:absolute;right:20px;bottom:30px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#14613f;font-style:normal;font-weight:900;border:2px solid #d7b86f}
+.ms-celebration-kicker{font-size:11px;letter-spacing:.22em;font-weight:900;color:#f4d99a}
+.ms-achievement-celebration h2{font-size:clamp(32px,5vw,48px);margin:10px 0;color:#fff}
+.ms-achievement-celebration p{max-width:440px;color:#dcece2;font-size:15px;line-height:1.7}
+.ms-achievement-celebration>b{font-size:18px;color:#f6dfa8;margin:6px 0 22px}
+.ms-achievement-celebration>button{border:0;border-radius:999px;padding:13px 22px;background:#f0d79e;color:#183d2e;font-weight:850;cursor:pointer}
+@keyframes msCelebrateIn{from{opacity:0}to{opacity:1}}
+
+/* Community and session library: clear page-level headings and strong contrast */
+.murabbi-role-mentee .mx-community-page>section:first-child{background:linear-gradient(120deg,#0b4939,#17674d)!important;border-color:#d6bd7c!important;color:#fff!important;padding:26px!important}
+.murabbi-role-mentee .mx-community-page>section:first-child h2{color:#fff!important;font-size:clamp(22px,2.3vw,29px)!important;font-weight:850!important}
+.murabbi-role-mentee .mx-community-page>section:first-child p{color:#e0eee4!important;font-size:13px!important}
+.murabbi-role-mentee .mx-community-page>section:first-child>div:last-child>div{background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.22)!important}
+.murabbi-role-mentee .mx-community-page>section:first-child>div:last-child>div small,
+.murabbi-role-mentee .mx-community-page>section:first-child>div:last-child>div div{color:#fff!important}
+.murabbi-role-mentee .mx-library-hero{background:radial-gradient(circle at 88% 15%,rgba(230,202,137,.22),transparent 30%),linear-gradient(115deg,#073b32,#12664d)!important;border:1px solid #d4bc7c!important;padding:32px!important;min-height:210px!important}
+.murabbi-role-mentee .mx-library-hero .mx-kicker{color:#f1d99b!important}
+.murabbi-role-mentee .mx-library-hero h1{color:#fff!important;font-size:clamp(30px,3vw,39px)!important;font-weight:850!important}
+.murabbi-role-mentee .mx-library-hero p{color:#e1eee5!important;font-size:14px!important;max-width:650px!important}
+.murabbi-role-mentee .mx-library-meta span{color:#fff!important;font-size:12px!important}
+.murabbi-role-mentee .mx-library-notice{background:#edf5ed!important;color:#385744!important;border-color:#d3e1d2!important}
+.murabbi-role-mentee .mx-library-notice p{color:#486252!important;font-size:12px!important}
+.murabbi-role-mentee .mx-library-heading h2{color:#173e2d!important;font-size:23px!important}
+.murabbi-role-mentee .mx-library-empty{background:#fff!important;color:#536b5d!important;border-color:#c6d8c8!important}
+.murabbi-role-mentee .mx-library-empty h3{color:#173e2d!important;font-size:18px!important}
+.murabbi-role-mentee .mx-library-empty p{color:#536b5d!important;font-size:13px!important;line-height:1.7!important}
+.murabbi-role-mentee .mx-recording-body h3{color:#173e2d!important;font-size:15px!important}
+.murabbi-role-mentee .mx-recording-body p,.murabbi-role-mentee .mx-recording-body>small{color:#526b5d!important;font-size:11px!important}
+
+/* Mentor cards in session booking — consistent profile hierarchy */
+.murabbi-role-mentee .mx-booking-page button[style*="flex-direction: column"]{background:linear-gradient(145deg,#fff,#f4f8f3)!important;border:1px solid #d5e2d5!important;border-radius:17px!important;box-shadow:0 7px 20px rgba(20,65,43,.06)!important;padding:18px!important;min-height:170px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.murabbi-role-mentee .mx-booking-page button[style*="flex-direction: column"]:hover{transform:translateY(-3px)!important;box-shadow:0 14px 28px rgba(20,65,43,.12)!important}
+.murabbi-role-mentee .mx-booking-page button[style*="flex-direction: column"]>div:first-child>div>div:first-child{color:#173e2d!important;font-size:15px!important;font-weight:850!important}
+.murabbi-role-mentee .mx-booking-page button[style*="flex-direction: column"]>div:first-child>div>div:nth-child(2){color:#5d7465!important;font-size:12px!important}
+.murabbi-role-mentee .mx-booking-page button[style*="flex-direction: column"]>div:nth-child(2) span{font-size:10px!important}
+.murabbi-role-mentee .mx-booking-page button[style*="flex-direction: column"]>div:nth-child(3){color:#536b5d!important;font-size:11px!important;line-height:1.5}
+@media(max-width:700px){.ms-achievement-celebration{padding:20px}.ms-celebration-shield{width:108px;height:124px}.murabbi-role-mentee .mx-library-hero{padding:23px!important}.murabbi-role-mentee .mx-community-page>section:first-child{padding:19px!important}}
+
+/* FINAL CONTRAST PASS — student profile, growth plan, milestones and counseling */
+.murabbi-role-mentee .mx-profile-page,
+.murabbi-role-mentee .mentee-profile-page{color:#183b2e!important}
+.murabbi-role-mentee .mx-profile-cover,
+.murabbi-role-mentee .mx-profile-hero .mx-profile-cover{background:linear-gradient(120deg,#073b30 0%,#0d6048 58%,#174f43 100%)!important;color:#fff!important}
+.murabbi-role-mentee .mx-profile-cover h1,
+.murabbi-role-mentee .mx-profile-cover h2,
+.murabbi-role-mentee .mx-cover-copy h1,
+.murabbi-role-mentee .mx-profile-name h2{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.18)!important;font-weight:850!important}
+.murabbi-role-mentee .mx-cover-copy p{color:#e5f2e9!important;font-weight:600!important}
+.murabbi-role-mentee .mx-profile-name p{color:#536b5d!important;font-weight:650!important}
+.murabbi-role-mentee .mx-profile-name>span{color:#176344!important;background:#e9f4eb!important;border:1px solid #cfe2d2!important;border-radius:999px!important;padding:5px 9px!important}
+.murabbi-role-mentee .mx-profile-stats article,
+.murabbi-role-mentee .mx-profile-columns>.mx-panel{background:#fff!important;border:1px solid #d5e3d7!important;box-shadow:0 9px 24px rgba(18,62,39,.08)!important}
+.murabbi-role-mentee .mx-profile-stats small{color:#536b5d!important;font-weight:750!important}
+.murabbi-role-mentee .mx-profile-stats b{color:#123f2d!important}
+.murabbi-role-mentee .mx-profile-columns .mx-panel h3{color:#123f2d!important;font-weight:850!important}
+.murabbi-role-mentee .mx-detail-grid small{color:#526b5b!important;font-weight:850!important}
+.murabbi-role-mentee .mx-detail-grid b{color:#183d2e!important;font-weight:750!important}
+
+/* Growth plan header and all explanatory copy use dark, readable contrast */
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-overview-head .mx2-eyebrow,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-copy .mx2-eyebrow,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-card-header .mx2-eyebrow,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-eyebrow{color:#76551e!important;background:#f7efd9!important;border:1px solid #ead9ad!important;border-radius:999px!important;padding:6px 10px!important;display:inline-flex!important;align-items:center!important;font-weight:900!important;letter-spacing:.12em!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-copy h2,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-overview-head h2{color:#123f2d!important;font-weight:850!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-copy p,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-overview-head p{color:#405c4b!important;font-weight:600!important}
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-progress-card{background:linear-gradient(120deg,#fff 0%,#f0f6ef 100%)!important;border:1px solid #cbdccb!important;box-shadow:0 13px 30px rgba(18,62,39,.09)!important}
+
+/* Milestones: elevated feature card with clear hierarchy */
+.murabbi-role-mentee .ms-achievements,
+.murabbi-role-mentee .mx-achievements-page .ms-achievements,
+.murabbi-role-mentee .mx-dashboard-v2 .mx2-achievements .ms-achievements{background:linear-gradient(135deg,#ffffff 0%,#f1f7ef 100%)!important;border:1px solid #c8dccb!important;border-radius:22px!important;padding:23px!important;box-shadow:0 14px 34px rgba(15,65,42,.11)!important;color:#173d2d!important}
+.murabbi-role-mentee .ms-ach-head{align-items:center!important;padding:0 0 16px!important;border-bottom:1px solid #dce8dc!important}
+.murabbi-role-mentee .ms-ach-head .ms-eyebrow{display:inline-flex!important;padding:6px 10px!important;border-radius:999px!important;background:#f5edd7!important;border:1px solid #e8d9ae!important;color:#72551e!important;font-weight:900!important}
+.murabbi-role-mentee .ms-ach-head h3{color:#123f2d!important;font-size:clamp(20px,2vw,25px)!important;font-weight:900!important;letter-spacing:-.02em!important}
+.murabbi-role-mentee .ms-ach-head p{color:#435f4d!important;font-size:13px!important;font-weight:650!important;line-height:1.6!important}
+.murabbi-role-mentee .ms-ach-count{background:#155b43!important;color:#fff!important;padding:10px 14px!important;box-shadow:0 5px 14px rgba(21,91,67,.18)!important}
+.murabbi-role-mentee .ms-ach-slide{background:linear-gradient(120deg,#e7f2e8,#f8f6eb)!important;border:1px solid #d1e1d1!important;border-radius:18px!important;padding:18px!important}
+.murabbi-role-mentee .ms-ach-body h4{color:#123f2d!important;font-size:21px!important;font-weight:900!important}
+.murabbi-role-mentee .ms-ach-body p{color:#405b49!important;font-size:13px!important;font-weight:600!important}
+.murabbi-role-mentee .ms-ach-body small{color:#526b5b!important;font-weight:700!important}
+.murabbi-role-mentee .ms-mini-ach{background:#fff!important;border:1px solid #d4e2d5!important;color:#244b38!important;box-shadow:0 5px 13px rgba(18,62,39,.045)!important}
+.murabbi-role-mentee .ms-mini-ach b{color:#183e2e!important;font-size:12px!important;font-weight:850!important}
+.murabbi-role-mentee .ms-mini-ach small{color:#536b5d!important;font-weight:750!important}
+.murabbi-role-mentee .ms-mini-ach.earned{background:#e5f3e8!important;border-color:#a9cdb0!important}
+
+/* Counseling request: strong page banner + readable prototype notice and form */
+.murabbi-role-mentee .mx-counseling-page{background:#fff!important;border:1px solid #cbdccb!important;border-radius:22px!important;padding:24px!important;box-shadow:0 14px 34px rgba(15,65,42,.10)!important;max-width:none!important}
+.murabbi-role-mentee .mx-counseling-page h2{background:linear-gradient(115deg,#073b30,#12634a)!important;color:#fff!important;border-radius:16px!important;padding:21px 24px!important;margin:0 0 2px!important;font-size:clamp(22px,2.3vw,28px)!important;font-weight:900!important;letter-spacing:-.025em!important;box-shadow:0 9px 22px rgba(7,59,48,.16)!important}
+.murabbi-role-mentee .mx-counseling-page>p{background:#fff7e5!important;border:1px solid #ead8a8!important;border-left:5px solid #b58a35!important;border-radius:12px!important;color:#604b22!important;padding:14px 16px!important;font-size:13px!important;font-weight:650!important;line-height:1.7!important;margin:4px 0 10px!important}
+.murabbi-role-mentee .mx-counseling-page form{background:#f7faf6!important;border:1px solid #d4e2d5!important;border-radius:17px!important;padding:21px!important;box-shadow:0 7px 18px rgba(18,62,39,.055)!important}
+.murabbi-role-mentee .mx-counseling-page form label{color:#244b38!important;font-size:13px!important;font-weight:850!important}
+.murabbi-role-mentee .mx-counseling-page form input,.murabbi-role-mentee .mx-counseling-page form select{background:#fff!important;color:#173d2d!important;border:1px solid #cbdccb!important;border-radius:10px!important;min-height:44px!important;font-size:14px!important}
+.murabbi-role-mentee .mx-counseling-page form input::placeholder{color:#77877b!important;opacity:1!important}
+.murabbi-role-mentee .mx-counseling-page form button{background:#155b43!important;color:#fff!important;border:0!important;border-radius:10px!important;padding:12px 18px!important;font-size:13px!important;font-weight:850!important;box-shadow:0 6px 15px rgba(21,91,67,.18)!important}
+.murabbi-role-mentee .mx-counseling-page h3{color:#123f2d!important;font-size:19px!important;font-weight:900!important;margin-top:8px!important}
+.murabbi-role-mentee .mx-counseling-page>div{background:#fff!important;border:1px solid #e0e9df!important;border-radius:12px!important;padding:13px!important}
+.murabbi-role-mentee .mx-counseling-page>div b{color:#183e2e!important;font-size:14px!important;font-weight:850!important}
+.murabbi-role-mentee .mx-counseling-page>div p{color:#526b5b!important;font-size:12px!important;font-weight:600!important}
+@media(max-width:760px){.murabbi-role-mentee .mx-counseling-page{grid-template-columns:1fr!important;padding:15px!important}.murabbi-role-mentee .mx-counseling-page h2,.murabbi-role-mentee .mx-counseling-page>p,.murabbi-role-mentee .mx-counseling-page form,.murabbi-role-mentee .mx-counseling-page h3{grid-column:1!important}}
+
+/* Requested finishing pass: profile identity, Goals & Tarbiyah hero, achievement title card */
+.murabbi-role-mentee .mx-profile-hero .mx-profile-identity{
+  position:relative!important; margin:0!important; padding:18px 28px 22px!important;
+  background:linear-gradient(115deg,#073b30 0%,#0e6249 58%,#1b7554 100%)!important;
+  border-top:1px solid rgba(255,255,255,.12)!important; color:#fff!important;
+}
+.murabbi-role-mentee .mx-profile-hero .mx-profile-identity>div:first-child{
+  margin-top:-34px!important; border:4px solid #f4f8f1!important;
+  box-shadow:0 7px 20px rgba(0,0,0,.22)!important; border-radius:50%!important;
+}
+.murabbi-role-mentee .mx-profile-hero .mx-profile-name h2{
+  color:#fff!important; font-size:clamp(21px,2.2vw,27px)!important;
+  font-weight:900!important; letter-spacing:.025em!important;
+  text-shadow:0 2px 8px rgba(0,0,0,.22)!important;
+}
+.murabbi-role-mentee .mx-profile-hero .mx-profile-name p{
+  color:#e0f2e7!important; font-size:13px!important; font-weight:750!important;
+}
+.murabbi-role-mentee .mx-profile-hero .mx-profile-name>span{
+  color:#164b36!important; background:#e4f3e7!important;
+  border:1px solid #b8d9c0!important; font-weight:900!important;
+}
+.murabbi-role-mentee .mx-profile-hero .mx-profile-identity>button{
+  color:#164b36!important; background:#f0f7ef!important; border:1px solid #d5e8d7!important;
+}
+
+/* Goals & Tarbiyah page title: richer emerald gradient with clear white typography */
+.murabbi-role-mentee .mg-page .mg-hero{
+  background:radial-gradient(circle at 88% 12%,rgba(226,202,139,.30),transparent 31%),
+    linear-gradient(118deg,#063b2e 0%,#0b6547 56%,#16805a 100%)!important;
+  border:1px solid #c6aa68!important; box-shadow:0 15px 34px rgba(8,69,44,.18)!important;
+}
+.murabbi-role-mentee .mg-page .mg-hero h2{color:#fff!important;font-weight:900!important;text-shadow:0 2px 8px rgba(0,0,0,.18)!important}
+.murabbi-role-mentee .mg-page .mg-hero p{color:#e7f5eb!important;font-weight:600!important}
+.murabbi-role-mentee .mg-page .mg-eyebrow{color:#f7dfa0!important;font-weight:900!important}
+.murabbi-role-mentee .mg-page .mg-hero-score strong{color:#fff!important}
+.murabbi-role-mentee .mg-page .mg-hero-score span{color:#e0f1e5!important}
+.murabbi-role-mentee .mg-page .mg-ring>div{background:#07513b!important;color:#fff!important}
+
+/* Achievements & Rewards: promote the milestone heading into a distinct feature banner */
+.murabbi-role-mentee .mx-achievements-page .ms-ach-head,
+.murabbi-role-mentee .ms-achievements>.ms-ach-head{
+  display:flex!important; align-items:center!important; justify-content:space-between!important;
+  gap:18px!important; padding:19px 21px!important; margin:-23px -23px 20px!important;
+  border:0!important; border-radius:21px 21px 15px 15px!important;
+  background:radial-gradient(circle at 90% 0%,rgba(227,199,128,.22),transparent 32%),
+    linear-gradient(115deg,#073b30 0%,#0d6047 60%,#176e50 100%)!important;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.12)!important;
+}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-head .ms-eyebrow,
+.murabbi-role-mentee .ms-achievements>.ms-ach-head .ms-eyebrow{
+  color:#f5dfa5!important;background:rgba(255,255,255,.10)!important;
+  border:1px solid rgba(246,224,170,.35)!important;
+}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-head h3,
+.murabbi-role-mentee .ms-achievements>.ms-ach-head h3{
+  color:#fff!important;font-size:clamp(21px,2.2vw,27px)!important;
+  font-weight:900!important;letter-spacing:-.02em!important;
+}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-head p,
+.murabbi-role-mentee .ms-achievements>.ms-ach-head p{
+  color:#e2f1e6!important;font-size:13px!important;font-weight:650!important;
+}
+.murabbi-role-mentee .mx-achievements-page .ms-ach-count,
+.murabbi-role-mentee .ms-achievements>.ms-ach-head .ms-ach-count{
+  color:#193e2e!important;background:linear-gradient(145deg,#f7e7b8,#dfc27b)!important;
+  border:1px solid rgba(255,255,255,.4)!important;box-shadow:0 7px 17px rgba(0,0,0,.16)!important;
+}
+@media(max-width:600px){
+ .murabbi-role-mentee .mx-profile-hero .mx-profile-identity{padding:17px 16px 20px!important}
+ .murabbi-role-mentee .mx-achievements-page .ms-ach-head,
+ .murabbi-role-mentee .ms-achievements>.ms-ach-head{margin:-15px -15px 16px!important;padding:17px!important;align-items:flex-start!important;flex-direction:column!important}
+}
+
+/* FINAL NAME VISIBILITY FIX — Student Profile identity title */
+.mx-profile-page .mx-profile-hero .mx-profile-identity .mx-profile-name h2,
+.murabbi-role-mentee .mx-profile-page .mx-profile-hero .mx-profile-identity .mx-profile-name h2,
+.mx-profile-hero .mx-profile-identity .mx-profile-name h2{
+  display:inline-block!important;
+  max-width:100%!important;
+  margin:8px 0 5px!important;
+  padding:7px 13px 8px!important;
+  border-left:4px solid #b9e7a8!important;
+  border-radius:0 12px 12px 0!important;
+  background:linear-gradient(100deg,rgba(190,245,207,.20),rgba(220,248,225,.07))!important;
+  color:#d9ffe5!important;
+  -webkit-text-fill-color:#d9ffe5!important;
+  font-size:clamp(22px,2.5vw,30px)!important;
+  font-weight:950!important;
+  line-height:1.18!important;
+  letter-spacing:.045em!important;
+  text-shadow:0 2px 10px rgba(0,0,0,.30)!important;
+  overflow-wrap:anywhere!important;
+}
+.mx-profile-page .mx-profile-hero .mx-profile-identity .mx-profile-name p,
+.mx-profile-hero .mx-profile-identity .mx-profile-name p{
+  color:#e2f7e9!important;
+  font-size:13px!important;
+  font-weight:750!important;
+  letter-spacing:.015em!important;
+  text-shadow:0 1px 4px rgba(0,0,0,.20)!important;
+}
+@media(max-width:520px){
+  .mx-profile-page .mx-profile-hero .mx-profile-identity .mx-profile-name h2,
+  .mx-profile-hero .mx-profile-identity .mx-profile-name h2{
+    font-size:21px!important;padding:6px 10px 7px!important;
+  }
+}
+
+/* Murabbi Admin — User Management visual refresh */
+.admin-user-management-page { gap: 20px !important; animation: adminUsersEnter .38s ease both; }
+@keyframes adminUsersEnter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+.admin-user-heading-card, .admin-user-overview-panel, .admin-add-user-heading, .admin-user-list-heading {
+  position: relative; border: 1px solid rgba(13, 112, 88, .24); border-radius: 19px; box-shadow: 0 10px 28px rgba(5, 48, 38, .075); overflow: hidden;
+}
+.admin-user-heading-card { padding: 25px 27px; background: linear-gradient(118deg,#ffffff 0%,#f1faf5 58%,#e8f5ee 100%); }
+.admin-user-heading-accent { position:absolute; inset:0 auto 0 0; width:6px; background:linear-gradient(180deg,#0b8067,#b8a15a); }
+.admin-user-directory-topline { display:flex; justify-content:space-between; align-items:center; gap:22px; flex-wrap:wrap; padding-left:4px; }
+.admin-user-heading-copy h2 { margin:5px 0 0; color:#092d28; font-size:clamp(23px,2.4vw,29px); line-height:1.15; letter-spacing:-.6px; font-weight:900; }
+.admin-user-heading-copy p { margin:8px 0 0; color:#5b7168; font-size:13px; line-height:1.55; }
+.admin-user-eyebrow { display:block; color:#0b8067; font-size:10px; font-weight:900; letter-spacing:1.5px; }
+.admin-user-export-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:9px; }
+.admin-user-export-actions > * { transition:transform .2s ease,box-shadow .2s ease; }
+.admin-user-export-actions > *:hover { transform:translateY(-2px); }
+.admin-user-export-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; padding:0 15px; border:1px solid #0b6b5c; border-radius:11px; background:linear-gradient(135deg,#0b6b5c,#0d8873); color:#fff; font-weight:800; font-size:12px; cursor:pointer; box-shadow:0 5px 13px rgba(11,107,92,.16); }
+.admin-user-overview-panel { padding:18px; background:linear-gradient(145deg,#fff 0%,#fbfdfb 100%); }
+.admin-user-stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.admin-user-stat-card { min-width:0; padding:15px 16px; border:1px solid #d6e7dd; border-radius:14px; background:linear-gradient(145deg,#fff,#f4faf6); box-shadow:0 3px 10px rgba(7,65,48,.035); transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease; animation:adminUsersEnter .35s ease both; animation-delay:calc(var(--card-order,0) * 45ms); }
+.admin-user-stat-card:hover { transform:translateY(-3px); border-color:#79b49a; box-shadow:0 9px 20px rgba(7,65,48,.09); }
+.admin-user-stat-card div { color:#62776d; font-size:12px; font-weight:700; }
+.admin-user-stat-card b { display:block; margin-top:5px; color:#0a342c; font-size:27px; line-height:1.1; font-weight:900; }
+.admin-user-filter-grid { display:grid; grid-template-columns:minmax(220px,1.6fr) repeat(2,minmax(160px,1fr)); gap:10px; margin-top:17px; }
+.admin-user-filter-secondary { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:11px; }
+.admin-user-filter-secondary > span { color:#64766d; font-size:12px; font-weight:800; }
+.admin-user-filter-control { min-width:0; transition:border-color .2s ease,box-shadow .2s ease; }
+.admin-user-filter-control:focus, .admin-add-user-field input:focus, .admin-add-user-field select:focus { outline:none; border-color:#0d8873 !important; box-shadow:0 0 0 3px rgba(13,136,115,.13); }
+.admin-user-clear-filters { transition:transform .2s ease,box-shadow .2s ease; }
+.admin-user-clear-filters:hover { transform:translateY(-1px); box-shadow:0 5px 12px rgba(5,48,38,.08); }
+.admin-add-user-section { display:flex; flex-direction:column; gap:11px; }
+.admin-add-user-heading { display:flex; align-items:center; gap:15px; padding:19px 22px; background:linear-gradient(115deg,#f0faf4 0%,#fff 72%); border-left:5px solid #0b8067; }
+.admin-add-user-icon { display:grid; place-items:center; flex:none; width:49px; height:49px; border-radius:15px; color:#fff; background:linear-gradient(145deg,#0b6b5c,#119477); box-shadow:0 7px 15px rgba(11,107,92,.2); }
+.admin-add-user-heading-copy h3 { margin:4px 0 0; color:#092d28; font-size:21px; line-height:1.2; font-weight:900; }
+.admin-add-user-heading-copy p { margin:5px 0 0; color:#60756b; font-size:12px; line-height:1.5; }
+.admin-add-user-form { padding:20px !important; border:1px solid #dce9e1 !important; border-radius:17px !important; box-shadow:0 7px 20px rgba(5,48,38,.055) !important; }
+.admin-add-user-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px 13px; }
+.admin-add-user-field { display:flex; flex-direction:column; gap:7px; min-width:0; color:#425e53; font-size:12px; font-weight:800; }
+.admin-add-user-field input,.admin-add-user-field select { min-height:44px; }
+.admin-add-user-error { margin:12px 0 0; color:#b91c1c; font-size:12px; font-weight:700; }
+.admin-add-user-form-footer { display:flex; align-items:center; justify-content:space-between; gap:15px; flex-wrap:wrap; margin-top:17px; padding-top:15px; border-top:1px solid #e6eee9; }
+.admin-add-user-form-footer p { margin:0; color:#718178; font-size:11px; line-height:1.5; }
+.admin-add-user-submit { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:43px; padding:0 17px !important; border-radius:11px !important; transition:transform .2s ease,box-shadow .2s ease !important; }
+.admin-add-user-submit:hover { transform:translateY(-2px); box-shadow:0 8px 17px rgba(11,107,92,.2); }
+.admin-user-list-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; margin:0 0 14px; padding:18px 21px; color:#0b725f; background:linear-gradient(115deg,#f0faf4,#fff 75%); }
+.admin-user-list-heading h3 { display:flex; align-items:center; gap:9px; margin:5px 0 0; color:#0a342c; font-size:20px; font-weight:900; }
+.admin-user-list-heading h3 span { display:inline-grid; place-items:center; min-width:29px; height:27px; padding:0 8px; border-radius:9px; background:#d9f1e4; color:#0b6b5c; font-size:13px; }
+.admin-user-list-heading p { margin:5px 0 0; color:#65786e; font-size:12px; }
+.admin-user-student-list-heading { margin-bottom:15px; }
+.admin-user-student-list > div > div[role="button"] { transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease !important; }
+.admin-user-student-list > div > div[role="button"]:hover { border-color:#9bcbb1 !important; }
+@media (max-width: 850px) { .admin-user-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-user-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-user-filter-grid input { grid-column:1/-1; } .admin-add-user-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) { .admin-user-heading-card { padding:20px 17px 20px 20px; } .admin-user-directory-topline { align-items:stretch; } .admin-user-export-actions { justify-content:flex-start; } .admin-user-export-actions > * { flex:1 1 auto; } .admin-user-overview-panel { padding:12px; } .admin-user-stats-grid { gap:9px; } .admin-user-stat-card { padding:12px; } .admin-user-stat-card b { font-size:23px; } .admin-user-filter-grid,.admin-add-user-fields { grid-template-columns:minmax(0,1fr); } .admin-user-filter-grid input { grid-column:auto; } .admin-user-filter-secondary > * { width:100% !important; } .admin-user-list-heading { padding:15px; } .admin-add-user-heading { padding:16px; align-items:flex-start; } .admin-add-user-form { padding:15px !important; } .admin-add-user-submit { width:100%; } }
+@media (prefers-reduced-motion: reduce) { .admin-user-management-page,.admin-user-stat-card { animation:none !important; } .admin-user-stat-card,.admin-user-export-actions > *, .admin-user-clear-filters,.admin-add-user-submit { transition:none !important; } }
+
+
+/* User Management: consistent full-surface emerald heading cards */
+.admin-user-heading-card,
+.admin-add-user-heading,
+.admin-user-list-heading {
+  background: linear-gradient(112deg, #e8f6ee 0%, #f1faf5 48%, #fbfdfb 100%) !important;
+  border: 1px solid rgba(13, 112, 88, .28) !important;
+  box-shadow: 0 9px 24px rgba(5, 48, 38, .085), inset 0 1px 0 rgba(255,255,255,.8) !important;
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+.admin-user-heading-card:hover,
+.admin-add-user-heading:hover,
+.admin-user-list-heading:hover {
+  transform: translateY(-2px);
+  border-color: rgba(13, 112, 88, .42) !important;
+  box-shadow: 0 13px 29px rgba(5, 48, 38, .11), inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+.admin-user-heading-accent { display: none !important; }
+.admin-user-directory-topline { padding-left: 0 !important; align-items: center; }
+.admin-user-export-actions { align-items: center; }
+.admin-user-all-list-heading { margin: 0 0 2px !important; }
+.admin-user-student-list-heading { display: none !important; }
+@media (max-width: 560px) {
+  .admin-user-heading-card, .admin-add-user-heading, .admin-user-list-heading { border-radius: 15px; }
+  .admin-user-heading-card:hover, .admin-add-user-heading:hover, .admin-user-list-heading:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-user-heading-card, .admin-add-user-heading, .admin-user-list-heading { transition: none !important; }
+  .admin-user-heading-card:hover, .admin-add-user-heading:hover, .admin-user-list-heading:hover { transform: none !important; }
+}
+
+/* Add-a-user heading: override the earlier shared light-card rule. */
+.admin-user-management-page .admin-add-user-heading {
+  background: linear-gradient(112deg, #0d3b29 0%, #0e3f2d 100%) !important;
+  border: 1px solid rgba(234, 179, 8, .28) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 28px rgba(6, 48, 32, .18) !important;
+  color: #ffffff !important;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease !important;
+}
+.admin-user-management-page .admin-add-user-heading:hover {
+  transform: translateY(-2px);
+  border-color: rgba(243, 198, 63, .55) !important;
+  box-shadow: 0 16px 34px rgba(6, 48, 32, .23) !important;
+}
+.admin-user-management-page .admin-add-user-heading .admin-add-user-icon {
+  color: #f3c63f !important;
+  background: rgba(243, 198, 63, .13) !important;
+  border: 1px solid rgba(243, 198, 63, .3) !important;
+}
+.admin-user-management-page .admin-add-user-heading .admin-add-user-eyebrow {
+  color: #f3c63f !important;
+}
+.admin-user-management-page .admin-add-user-heading h3 {
+  color: #ffffff !important;
+}
+.admin-user-management-page .admin-add-user-heading p {
+  color: #e2ece6 !important;
+}
+@media (max-width: 560px) {
+  .admin-user-management-page .admin-add-user-heading { border-radius: 15px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-user-management-page .admin-add-user-heading,
+  .admin-user-management-page .admin-add-user-heading:hover { transition: none !important; transform: none !important; }
+}
+
+/* Admin User Management — dark forest-emerald heading banners */
+.admin-user-management-page .admin-emerald-banner{background:linear-gradient(112deg,#0d3b29 0%,#0e3f2d 100%);color:#fff;border:1px solid rgba(234,179,8,.28);border-radius:16px;box-shadow:0 12px 28px rgba(6,48,32,.18);padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+.admin-user-management-page .admin-emerald-banner:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(6,48,32,.23);border-color:rgba(243,198,63,.55)}
+.admin-user-management-page .admin-emerald-eyebrow{display:block;color:#f3c63f;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.admin-user-management-page .admin-emerald-banner h2,.admin-user-management-page .admin-emerald-banner h3{margin:0!important;color:#ffffff!important;font-size:clamp(20px,2vw,25px);font-weight:900;letter-spacing:-.025em;line-height:1.2}
+.admin-user-management-page .admin-emerald-banner p{margin:6px 0 0;color:#e2ece6!important;font-size:13px;line-height:1.55}
+.admin-user-management-page .admin-emerald-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.admin-user-management-page .admin-emerald-actions button{transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+.admin-user-management-page .admin-emerald-actions button:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(0,0,0,.18)}
+.admin-user-management-page .admin-user-stats-grid{margin-top:0!important}
+.admin-user-management-page .admin-user-filter-grid{grid-template-columns:minmax(220px,1fr) repeat(2,minmax(150px,180px))!important}
+.admin-user-management-page .admin-user-filter-control{min-width:0;transition:border-color .2s ease,box-shadow .2s ease}
+.admin-user-management-page .admin-user-filter-control:focus{outline:none;border-color:#0e7653!important;box-shadow:0 0 0 3px rgba(14,118,83,.13)}
+.admin-user-management-page .admin-user-stat-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.admin-user-management-page .admin-user-stat-card:hover{transform:translateY(-3px);box-shadow:0 9px 22px rgba(11,68,57,.10);border-color:#9bbfae!important}
+.admin-user-management-page .admin-user-bottom-heading{margin-top:2px}
+@media(max-width:700px){.admin-user-management-page .admin-emerald-banner{padding:18px;align-items:flex-start}.admin-user-management-page .admin-emerald-actions{justify-content:flex-start;width:100%}.admin-user-management-page .admin-user-filter-grid{grid-template-columns:1fr!important}.admin-user-management-page .admin-user-filter-secondary{align-items:stretch!important}.admin-user-management-page .admin-user-filter-secondary .admin-user-filter-control{width:100%!important;max-width:none!important}.admin-user-management-page .admin-emerald-actions>*{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.admin-user-management-page .admin-emerald-banner,.admin-user-management-page .admin-user-stat-card,.admin-user-management-page .admin-emerald-actions button{transition:none!important}}
+
+
+/* Murabbi User Management: enforce readable banner contrast */
+.admin-user-management-page .admin-emerald-banner h2,
+.admin-user-management-page .admin-emerald-banner h2 *:not(span[style]),
+.admin-user-management-page .admin-emerald-banner h3 { color: #ffffff !important; }
+.admin-user-management-page .admin-emerald-banner p { color: #e2ece6 !important; }
+.admin-user-management-page .admin-emerald-banner .admin-emerald-eyebrow { color: #f3c63f !important; }

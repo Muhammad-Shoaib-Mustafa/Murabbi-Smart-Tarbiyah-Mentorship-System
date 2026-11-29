@@ -1,0 +1,116 @@
+
+# ==========================================
+# MURABBI - SMART TARBIYAH MENTORSHIP SYSTEM
+# Git Ignore Configuration
+# ==========================================
+
+# ==========================================
+# NODE.JS DEPENDENCIES
+# ==========================================
+node_modules/
+**/node_modules/
+
+# ==========================================
+# ENVIRONMENT VARIABLES & SECRETS
+# ==========================================
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Allow example configuration templates
+!.env.example
+!**/.env.example
+
+# Private backend user data
+Murabbi-Backend/data/
+
+# ==========================================
+# FRONTEND - REACT / VITE
+# ==========================================
+frontend/dist/
+frontend/build/
+frontend/.vite/
+frontend/coverage/
+
+# ==========================================
+# BACKEND - GENERATED / BUILD FILES
+# ==========================================
+Murabbi-Backend/dist/
+Murabbi-Backend/build/
+Murabbi-Backend/coverage/
+
+# ==========================================
+# LOG FILES
+# ==========================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ==========================================
+# DATABASE & USER DATA
+# ==========================================
+*.dump
+*.bak
+*.backup
+*.db
+*.sqlite
+*.sqlite3
+
+# Local database exports
+database/
+db_backup/
+mongodb_backup/
+mongo_dump/
+
+# ==========================================
+# CACHE & TEMPORARY FILES
+# ==========================================
+.cache/
+tmp/
+temp/
+temp_data/
+*.tmp
+
+# ==========================================
+# OPERATING SYSTEM FILES
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==========================================
+# EDITOR & IDE SETTINGS
+# ==========================================
+.idea/
+
+# VS Code workspace settings (optional)
+# Uncomment if you don't want to upload VS Code settings
+# .vscode/
+
+# ==========================================
+# TEST & REPORT OUTPUT
+# ==========================================
+coverage/
+.nyc_output/
+
+# ==========================================
+# SECURITY & PRIVATE FILES
+# ==========================================
+*.pem
+*.key
+*.cert
+*.p12
+*.pfx
+
+# ==========================================
+# BACKUP / DUPLICATE SOURCE FILES
+# ==========================================
+*.old
+*.orig
+*.rej
+# Temporary code search output
+frontend/mentor-code.txt
+# Local VS Code workspace
+frontend/src/Murabbi.code-workspace

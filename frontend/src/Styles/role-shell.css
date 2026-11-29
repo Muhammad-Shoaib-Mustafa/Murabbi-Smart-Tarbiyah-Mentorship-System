@@ -1,0 +1,275 @@
+/* AUTO-GENERATED: mentee shell design system applied to mentor + admin portals */
+.murabbi-role-mentor,
+.murabbi-role-admin{--mx-forest:#073b32;--mx-deep:#062e29;--mx-green:#14745d;--mx-mint:#e4f2e9;--mx-cream:#fbf8f0;--mx-gold:#d4a84f;--mx-ink:#172d29;--mx-muted:#71817b;--mx-line:#e5eae3;display:flex!important;background:#f6f7f2!important;color:var(--mx-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif!important}
+.murabbi-role-mentor .murabbi-portal-sidebar,
+.murabbi-role-admin .murabbi-portal-sidebar{width:248px!important;min-width:248px;background:linear-gradient(180deg,#073a31 0%,#062e29 72%,#052720 100%)!important;padding:24px 17px!important;border:0!important;box-shadow:8px 0 32px rgba(7,42,34,.08);position:relative;z-index:2}
+.murabbi-role-mentor .murabbi-portal-sidebar:after,
+.murabbi-role-admin .murabbi-portal-sidebar:after{content:'Grow · Learn · Thrive';display:block;margin-top:auto;padding:28px 8px 8px;text-align:center;color:#b8d2c3;font-size:11px;letter-spacing:1.5px}
+.murabbi-role-mentor .murabbi-portal-sidebar>div:first-child>div:first-child,
+.murabbi-role-admin .murabbi-portal-sidebar>div:first-child>div:first-child{padding:6px 0 25px!important;margin-bottom:22px!important;border-bottom:1px solid rgba(255,255,255,.12)}
+.murabbi-role-mentor .murabbi-portal-sidebar button,
+.murabbi-role-admin .murabbi-portal-sidebar button{width:100%;min-height:46px!important;justify-content:flex-start!important;border-radius:12px!important;padding:11px 13px!important;margin:2px 0!important;color:#d8e7de!important;font-size:13px!important;font-weight:650!important;letter-spacing:.05px;transition:background .2s ease,color .2s ease,transform .2s ease!important}
+.murabbi-role-mentor .murabbi-portal-sidebar button:hover,
+.murabbi-role-admin .murabbi-portal-sidebar button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important;transform:translateX(2px)}
+.murabbi-role-mentor .murabbi-portal-sidebar button[style*="linear-gradient"],
+.murabbi-role-admin .murabbi-portal-sidebar button[style*="linear-gradient"]{background:linear-gradient(100deg,rgba(207,174,104,.25),rgba(255,255,255,.09))!important;color:#fff!important;box-shadow:inset 3px 0 #dfbd75}
+.murabbi-role-mentor .murabbi-portal-main,
+.murabbi-role-admin .murabbi-portal-main{min-width:0;background:#f7f8f4!important}
+.murabbi-role-mentor .murabbi-portal-topbar,
+.murabbi-role-admin .murabbi-portal-topbar{height:76px;min-height:76px;padding:12px 34px!important;background:rgba(255,255,255,.94)!important;border:0!important;border-bottom:1px solid #e9ede7!important;box-shadow:0 4px 20px rgba(26,54,42,.025);backdrop-filter:blur(12px)}
+.murabbi-role-mentor .murabbi-portal-topbar h3,
+.murabbi-role-admin .murabbi-portal-topbar h3{font-size:12px!important;letter-spacing:1.25px;color:#82918a!important;font-weight:800!important}
+.murabbi-role-mentor .murabbi-portal-topbar h3 span:last-child,
+.murabbi-role-admin .murabbi-portal-topbar h3 span:last-child{font-size:12px!important;color:#1c4035!important;letter-spacing:.5px}
+.murabbi-role-mentor .murabbi-portal-content,
+.murabbi-role-admin .murabbi-portal-content{padding:30px 34px 42px!important;overflow-y:auto!important;background:radial-gradient(ellipse at 88% 0%,rgba(226,237,218,.42),transparent 36%),#f7f8f4!important}
+.murabbi-role-mentor .murabbi-portal-content>div,
+.murabbi-role-admin .murabbi-portal-content>div{max-width:1540px;margin-left:auto;margin-right:auto}
+.murabbi-role-mentor .murabbi-portal-content button,
+.murabbi-role-admin .murabbi-portal-content button{font-family:inherit}
+.murabbi-role-mentor .murabbi-portal-content>div:has(>section form),
+.murabbi-role-admin .murabbi-portal-content>div:has(>section form),
+.murabbi-role-mentor .murabbi-portal-content>section,
+.murabbi-role-admin .murabbi-portal-content>section{border-radius:19px!important}
+.murabbi-role-mentor .murabbi-portal-content section[style*="maxWidth: 850"],
+.murabbi-role-admin .murabbi-portal-content section[style*="maxWidth: 850"]{max-width:none!important;padding:24px!important;border:1px solid #e4eae2!important;box-shadow:0 8px 24px rgba(27,55,42,.04)}
+.murabbi-role-mentor .murabbi-portal-content section[style*="background: '#fff'"],
+.murabbi-role-admin .murabbi-portal-content section[style*="background: '#fff'"]{border-radius:18px!important}
+.murabbi-role-mentor .murabbi-portal-content>div:has(>div>section) h2,
+.murabbi-role-admin .murabbi-portal-content>div:has(>div>section) h2,
+.murabbi-role-mentor .murabbi-portal-content>div:has(>div>section) h3,
+.murabbi-role-admin .murabbi-portal-content>div:has(>div>section) h3{color:#193d31}
+.murabbi-role-mentor .murabbi-portal-content>div:has(>div>div>button) [style*="borderRadius: 18px"],
+.murabbi-role-admin .murabbi-portal-content>div:has(>div>div>button) [style*="borderRadius: 18px"],
+.murabbi-role-mentor .murabbi-portal-content>div:has(>div>div>button) [style*="border-radius: 18px"],
+.murabbi-role-admin .murabbi-portal-content>div:has(>div>div>button) [style*="border-radius: 18px"]{border-color:#e4eae2!important;box-shadow:0 8px 24px rgba(27,55,42,.045)!important}
+.murabbi-role-mentor .murabbi-portal-content input,
+.murabbi-role-admin .murabbi-portal-content input,
+.murabbi-role-mentor .murabbi-portal-content select,
+.murabbi-role-admin .murabbi-portal-content select,
+.murabbi-role-mentor .murabbi-portal-content textarea,
+.murabbi-role-admin .murabbi-portal-content textarea{border-radius:10px}
+.murabbi-role-mentor .murabbi-portal-content button[style*="background: '#0b6b5c'"],
+.murabbi-role-admin .murabbi-portal-content button[style*="background: '#0b6b5c'"],
+.murabbi-role-mentor .murabbi-portal-content button[style*="background: rgb(11, 107, 92)"],
+.murabbi-role-admin .murabbi-portal-content button[style*="background: rgb(11, 107, 92)"]{border-radius:10px}
+@media(max-width:1100px){.murabbi-role-mentor .murabbi-portal-sidebar,.murabbi-role-admin .murabbi-portal-sidebar{width:220px!important;min-width:220px}}
+@media(max-width:760px){.murabbi-role-mentor,.murabbi-role-admin{height:auto!important;min-height:100vh;flex-direction:column!important}
+.murabbi-role-mentor .murabbi-portal-sidebar,.murabbi-role-admin .murabbi-portal-sidebar{width:100%!important;min-width:0;height:auto!important;padding:10px 12px!important}
+.murabbi-role-mentor .murabbi-portal-sidebar:after,.murabbi-role-admin .murabbi-portal-sidebar:after{display:none}
+.murabbi-role-mentor .murabbi-portal-sidebar>div:first-child>div:first-child,.murabbi-role-admin .murabbi-portal-sidebar>div:first-child>div:first-child{padding:0 0 8px!important;margin:0 0 8px!important}
+.murabbi-role-mentor .murabbi-portal-sidebar>div:first-child>div:nth-child(2),.murabbi-role-admin .murabbi-portal-sidebar>div:first-child>div:nth-child(2){display:flex;flex-direction:row!important;overflow-x:auto;gap:5px!important}
+.murabbi-role-mentor .murabbi-portal-sidebar button,.murabbi-role-admin .murabbi-portal-sidebar button{width:auto!important;white-space:nowrap;min-height:38px!important;padding:8px 10px!important;font-size:10px!important}
+.murabbi-role-mentor .murabbi-portal-main,.murabbi-role-admin .murabbi-portal-main{height:auto!important;min-height:0}
+.murabbi-role-mentor .murabbi-portal-topbar,.murabbi-role-admin .murabbi-portal-topbar{height:auto;min-height:60px;padding:10px 14px!important}
+.murabbi-role-mentor .murabbi-portal-content,.murabbi-role-admin .murabbi-portal-content{padding:16px 13px 28px!important;overflow:visible!important}}
+.murabbi-role-mentor .murabbi-portal-content,
+.murabbi-role-admin .murabbi-portal-content{
+  font-family: Inter, "Aptos", "Segoe UI", sans-serif !important;
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: .005em;
+  color: #233b32;
+}
+.murabbi-role-mentor .murabbi-portal-content h1,
+.murabbi-role-admin .murabbi-portal-content h1,
+.murabbi-role-mentor .murabbi-portal-content h2,
+.murabbi-role-admin .murabbi-portal-content h2,
+.murabbi-role-mentor .murabbi-portal-content h3,
+.murabbi-role-admin .murabbi-portal-content h3,
+.murabbi-role-mentor .murabbi-portal-content h4,
+.murabbi-role-admin .murabbi-portal-content h4{
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif !important;
+  color: #153d31;
+  text-wrap: balance;
+}
+.murabbi-role-mentor .murabbi-portal-content h1,
+.murabbi-role-admin .murabbi-portal-content h1{
+  font-size: clamp(2rem, 3.3vw, 2.85rem) !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.045em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentor .murabbi-portal-content h2,
+.murabbi-role-admin .murabbi-portal-content h2{
+  font-size: clamp(1.55rem, 2.4vw, 2rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.035em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentor .murabbi-portal-content h3,
+.murabbi-role-admin .murabbi-portal-content h3{
+  font-size: 1.18rem !important;
+  line-height: 1.32 !important;
+  letter-spacing: -.02em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentor .murabbi-portal-content h4,
+.murabbi-role-admin .murabbi-portal-content h4{
+  font-size: 1rem !important;
+  line-height: 1.4 !important;
+  letter-spacing: -.01em !important;
+  font-weight: 700 !important;
+}
+.murabbi-role-mentor .murabbi-portal-content p,
+.murabbi-role-admin .murabbi-portal-content p{
+  font-size: .92rem;
+  line-height: 1.75;
+}
+.murabbi-role-mentor .murabbi-portal-content label,
+.murabbi-role-admin .murabbi-portal-content label,
+.murabbi-role-mentor .murabbi-portal-content th,
+.murabbi-role-admin .murabbi-portal-content th{
+  font-size: .82rem !important;
+  line-height: 1.5;
+  font-weight: 700 !important;
+  letter-spacing: .015em;
+}
+.murabbi-role-mentor .murabbi-portal-content button,
+.murabbi-role-admin .murabbi-portal-content button,
+.murabbi-role-mentor .murabbi-portal-content input,
+.murabbi-role-admin .murabbi-portal-content input,
+.murabbi-role-mentor .murabbi-portal-content select,
+.murabbi-role-admin .murabbi-portal-content select,
+.murabbi-role-mentor .murabbi-portal-content textarea,
+.murabbi-role-admin .murabbi-portal-content textarea{
+  font-family: Inter, "Aptos", "Segoe UI", sans-serif !important;
+  font-size: .88rem;
+  letter-spacing: 0;
+}
+.murabbi-role-mentor .murabbi-portal-sidebar button,
+.murabbi-role-admin .murabbi-portal-sidebar button{font-size: .88rem !important;font-weight: 650 !important;letter-spacing: .005em !important}
+.murabbi-role-mentor .murabbi-portal-topbar h3,
+.murabbi-role-admin .murabbi-portal-topbar h3{font-family:Inter,"Segoe UI",sans-serif!important;font-size:.82rem!important;letter-spacing:.09em!important}
+@media(max-width:760px){.murabbi-role-mentor .murabbi-portal-content h1,.murabbi-role-admin .murabbi-portal-content h1{font-size:2rem!important}
+.murabbi-role-mentor .murabbi-portal-content h2,.murabbi-role-admin .murabbi-portal-content h2{font-size:1.55rem!important}
+.murabbi-role-mentor .murabbi-portal-content p,.murabbi-role-admin .murabbi-portal-content p{font-size:.88rem}}
+.murabbi-role-mentor,
+.murabbi-role-admin{--mentee-card-bg:linear-gradient(115deg,#fff 0%,#f7faf5 100%);--mentee-card-border:#dfe8dd;--mentee-card-shadow:0 10px 26px rgba(24,58,42,.055);--mentee-ink:#1c3e31;--mentee-muted:#65766b;--mentee-accent:#246448;font-family:Inter,"Segoe UI",Arial,sans-serif!important}
+.murabbi-role-mentor .murabbi-portal-sidebar,
+.murabbi-role-admin .murabbi-portal-sidebar{position:relative;z-index:2;flex:0 0 260px!important;width:260px!important;min-width:260px!important;height:100vh;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(221,194,132,.35) transparent;padding:22px 17px!important}
+.murabbi-role-mentor .murabbi-portal-sidebar>div:first-child,
+.murabbi-role-admin .murabbi-portal-sidebar>div:first-child{min-height:100%;display:flex;flex-direction:column}
+.murabbi-role-mentor .murabbi-portal-sidebar>div:first-child>div:first-child,
+.murabbi-role-admin .murabbi-portal-sidebar>div:first-child>div:first-child{flex:none;padding:3px 0 20px!important;margin-bottom:17px!important}
+.murabbi-role-mentor .murabbi-portal-sidebar>div:first-child>div:first-child img,
+.murabbi-role-admin .murabbi-portal-sidebar>div:first-child>div:first-child img{max-height:66px!important}
+.murabbi-role-mentor .murabbi-portal-sidebar>div:first-child>div:nth-child(2),
+.murabbi-role-admin .murabbi-portal-sidebar>div:first-child>div:nth-child(2){gap:5px!important}
+.murabbi-role-mentor .murabbi-portal-sidebar button,
+.murabbi-role-admin .murabbi-portal-sidebar button{min-height:43px!important;padding:10px 12px!important;gap:11px!important;border:1px solid transparent!important;border-radius:11px!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important;font-size:12.5px!important;line-height:1.35!important;font-weight:650!important;letter-spacing:0!important;color:#d8e7de!important;text-align:left!important;white-space:normal}
+.murabbi-role-mentor .murabbi-portal-sidebar button svg,
+.murabbi-role-admin .murabbi-portal-sidebar button svg{width:17px;height:17px;flex:none;opacity:.92}
+.murabbi-role-mentor .murabbi-portal-sidebar button:hover,
+.murabbi-role-admin .murabbi-portal-sidebar button:hover{background:rgba(255,255,255,.085)!important;color:#fff!important;transform:translateX(1px)!important}
+.murabbi-role-mentor .murabbi-portal-sidebar button[style*="linear-gradient"],
+.murabbi-role-admin .murabbi-portal-sidebar button[style*="linear-gradient"]{background:linear-gradient(100deg,rgba(207,174,104,.24),rgba(255,255,255,.08))!important;color:#fff!important;border-color:rgba(230,205,151,.16)!important;box-shadow:inset 3px 0 #dfbd75!important}
+.murabbi-role-mentor .murabbi-portal-main,
+.murabbi-role-admin .murabbi-portal-main{position:relative;z-index:1;min-width:0;min-height:0;overflow:visible!important}
+.murabbi-role-mentor .murabbi-portal-topbar,
+.murabbi-role-admin .murabbi-portal-topbar{position:relative!important;z-index:1000!important;flex:none;overflow:visible!important;isolation:isolate;padding-left:clamp(16px,2.4vw,34px)!important;padding-right:clamp(16px,2.4vw,34px)!important}
+.murabbi-role-mentor .murabbi-portal-topbar>div:last-child,
+.murabbi-role-admin .murabbi-portal-topbar>div:last-child{position:relative;z-index:1002}
+.murabbi-role-mentor .murabbi-portal-topbar button[aria-label="Open notifications"],
+.murabbi-role-admin .murabbi-portal-topbar button[aria-label="Open notifications"],
+.murabbi-role-mentor .murabbi-portal-topbar button[aria-label="Open account profile"],
+.murabbi-role-admin .murabbi-portal-topbar button[aria-label="Open account profile"]{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.murabbi-role-mentor .murabbi-portal-topbar button[aria-label="Open notifications"]:hover,
+.murabbi-role-admin .murabbi-portal-topbar button[aria-label="Open notifications"]:hover,
+.murabbi-role-mentor .murabbi-portal-topbar button[aria-label="Open account profile"]:hover,
+.murabbi-role-admin .murabbi-portal-topbar button[aria-label="Open account profile"]:hover{border-color:#c6d9cc!important;box-shadow:0 5px 16px rgba(20,65,45,.08)}
+.murabbi-role-mentor .murabbi-portal-topbar>div:last-child>div[style*="position: absolute"],
+.murabbi-role-admin .murabbi-portal-topbar>div:last-child>div[style*="position: absolute"]{z-index:1001!important}
+.murabbi-role-mentor .murabbi-portal-content,
+.murabbi-role-admin .murabbi-portal-content{position:relative;z-index:0;min-height:0;flex:1 1 auto;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+.murabbi-role-mentor .murabbi-portal-content>div,
+.murabbi-role-admin .murabbi-portal-content>div{width:100%;max-width:1540px}
+.murabbi-role-mentor .murabbi-portal-content h1,
+.murabbi-role-admin .murabbi-portal-content h1,
+.murabbi-role-mentor .murabbi-portal-content h2,
+.murabbi-role-admin .murabbi-portal-content h2,
+.murabbi-role-mentor .murabbi-portal-content h3,
+.murabbi-role-admin .murabbi-portal-content h3,
+.murabbi-role-mentor .murabbi-portal-content h4,
+.murabbi-role-admin .murabbi-portal-content h4{font-family:Inter,"Segoe UI",Arial,sans-serif!important;letter-spacing:-.025em}
+.murabbi-role-mentor .murabbi-portal-content p,
+.murabbi-role-admin .murabbi-portal-content p{line-height:1.65}
+.murabbi-role-mentor .murabbi-portal-content small,
+.murabbi-role-admin .murabbi-portal-content small{line-height:1.5}
+.murabbi-role-mentor .mg-metric,
+.murabbi-role-admin .mg-metric,
+.murabbi-role-mentor .mg-card,
+.murabbi-role-admin .mg-card,
+.murabbi-role-mentor .mg-goal,
+.murabbi-role-admin .mg-goal{border:1px solid var(--mentee-card-border)!important;border-radius:18px!important;background:var(--mentee-card-bg)!important;box-shadow:var(--mentee-card-shadow)!important;color:var(--mentee-ink)}
+.murabbi-role-mentor .mg-page,
+.murabbi-role-admin .mg-page{gap:16px!important}
+.murabbi-role-mentor .mg-metric,
+.murabbi-role-admin .mg-metric,
+.murabbi-role-mentor .mg-card,
+.murabbi-role-admin .mg-card,
+.murabbi-role-mentor .mg-goal,
+.murabbi-role-admin .mg-goal{background:var(--mentee-card-bg)!important;border-color:var(--mentee-card-border)!important;border-radius:18px!important;box-shadow:var(--mentee-card-shadow)!important}
+.murabbi-role-mentor .mg-metric,
+.murabbi-role-admin .mg-metric{padding:14px 16px!important;min-height:82px}
+.murabbi-role-mentor .mg-metric small,
+.murabbi-role-admin .mg-metric small,
+.murabbi-role-mentor .mg-muted,
+.murabbi-role-admin .mg-muted,
+.murabbi-role-mentor .mg-help,
+.murabbi-role-admin .mg-help{font-size:12px!important;color:#65766b!important}
+.murabbi-role-mentor .mg-metric strong,
+.murabbi-role-admin .mg-metric strong{font-size:23px!important;color:#1d4935!important}
+.murabbi-role-mentor .mg-card,
+.murabbi-role-admin .mg-card{padding:20px!important}
+.murabbi-role-mentor .mg-card-heading h3,
+.murabbi-role-admin .mg-card-heading h3{font-size:16px!important;color:#1d4935!important}
+.murabbi-role-mentor .mg-goal,
+.murabbi-role-admin .mg-goal{padding:17px!important;background:#fff!important}
+.murabbi-role-mentor .mg-goal-title h4,
+.murabbi-role-admin .mg-goal-title h4{font-size:14px!important;color:#244b38!important}
+.murabbi-role-mentor .mg-goal-title p,
+.murabbi-role-admin .mg-goal-title p,
+.murabbi-role-mentor .mg-goal-progress span,
+.murabbi-role-admin .mg-goal-progress span,
+.murabbi-role-mentor .mg-task,
+.murabbi-role-admin .mg-task{font-size:12px!important;color:#65766b!important}
+.murabbi-role-mentor .mg-tag,
+.murabbi-role-admin .mg-tag{font-size:10px!important}
+@media(max-width:900px){.murabbi-role-mentor .murabbi-portal-sidebar,.murabbi-role-admin .murabbi-portal-sidebar{flex-basis:230px!important;width:230px!important;min-width:230px!important}}
+@media(max-width:760px){.murabbi-role-mentor .murabbi-portal-sidebar,.murabbi-role-admin .murabbi-portal-sidebar{flex:0 0 auto!important;width:100%!important;min-width:0!important;height:auto!important;overflow:visible!important}
+.murabbi-role-mentor .murabbi-portal-main,.murabbi-role-admin .murabbi-portal-main{overflow:visible!important}
+.murabbi-role-mentor .murabbi-portal-topbar,.murabbi-role-admin .murabbi-portal-topbar{z-index:1000!important}
+.murabbi-role-mentor .murabbi-portal-content,.murabbi-role-admin .murabbi-portal-content{overflow:visible!important}}
+@media(max-width:520px){.murabbi-role-mentor .murabbi-portal-topbar h3,.murabbi-role-admin .murabbi-portal-topbar h3{font-size:10px!important}
+.murabbi-role-mentor .murabbi-portal-topbar h3 span:last-child,.murabbi-role-admin .murabbi-portal-topbar h3 span:last-child{font-size:10px!important}}
+.murabbi-role-mentor .mentee-profile-page,
+.murabbi-role-admin .mentee-profile-page{color:#183b2e!important}
+.murabbi-role-mentor .mg-page .mg-hero,
+.murabbi-role-admin .mg-page .mg-hero{
+  background:radial-gradient(circle at 88% 12%,rgba(226,202,139,.30),transparent 31%),
+    linear-gradient(118deg,#063b2e 0%,#0b6547 56%,#16805a 100%)!important;
+  border:1px solid #c6aa68!important; box-shadow:0 15px 34px rgba(8,69,44,.18)!important;
+}
+.murabbi-role-mentor .mg-page .mg-hero h2,
+.murabbi-role-admin .mg-page .mg-hero h2{color:#fff!important;font-weight:900!important;text-shadow:0 2px 8px rgba(0,0,0,.18)!important}
+.murabbi-role-mentor .mg-page .mg-hero p,
+.murabbi-role-admin .mg-page .mg-hero p{color:#e7f5eb!important;font-weight:600!important}
+.murabbi-role-mentor .mg-page .mg-eyebrow,
+.murabbi-role-admin .mg-page .mg-eyebrow{color:#f7dfa0!important;font-weight:900!important}
+.murabbi-role-mentor .mg-page .mg-hero-score strong,
+.murabbi-role-admin .mg-page .mg-hero-score strong{color:#fff!important}
+.murabbi-role-mentor .mg-page .mg-hero-score span,
+.murabbi-role-admin .mg-page .mg-hero-score span{color:#e0f1e5!important}
+.murabbi-role-mentor .mg-page .mg-ring>div,
+.murabbi-role-admin .mg-page .mg-ring>div{background:#07513b!important;color:#fff!important}
+
+/* Global Murabbi role palette: emerald, cream and warm gold */
+.murabbi-role-mentee,.murabbi-role-mentor,.murabbi-role-admin{--mx-forest:#0B3B2E;--mx-deep:#0B3B2E;--mx-green:#0D5C46;--mx-mint:#ECFDF5;--mx-cream:#FDFBF7;--mx-gold:#F3D078;--mx-ink:#16362D;--mx-muted:#64766D;--mx-line:#DDE9E1;background:#F8FAF9!important;color:var(--mx-ink)!important}
+.murabbi-role-mentee .murabbi-portal-sidebar,.murabbi-role-mentor .murabbi-portal-sidebar,.murabbi-role-admin .murabbi-portal-sidebar{background:linear-gradient(180deg,#0B3B2E 0%,#0F4C3A 72%,#072A21 100%)!important}
+.murabbi-role-mentee .murabbi-portal-main,.murabbi-role-mentor .murabbi-portal-main,.murabbi-role-admin .murabbi-portal-main{background:#F8FAF9!important}
+.murabbi-role-mentee .murabbi-portal-topbar,.murabbi-role-mentor .murabbi-portal-topbar,.murabbi-role-admin .murabbi-portal-topbar{background:#FFFFFF!important;border-bottom:1px solid #DDE9E1!important}
+.murabbi-role-mentee .murabbi-portal-content,.murabbi-role-mentor .murabbi-portal-content,.murabbi-role-admin .murabbi-portal-content{background:radial-gradient(ellipse at 88% 0%,rgba(236,253,245,.72),transparent 36%),#F8FAF9!important}
+.murabbi-role-mentee .murabbi-portal-content button,.murabbi-role-mentor .murabbi-portal-content button,.murabbi-role-admin .murabbi-portal-content button{transition:filter .16s,transform .16s,border-color .16s}
+.murabbi-role-mentee .murabbi-portal-content button:hover,.murabbi-role-mentor .murabbi-portal-content button:hover,.murabbi-role-admin .murabbi-portal-content button:hover{filter:brightness(1.035)}
+.murabbi-role-mentee .murabbi-portal-content a,.murabbi-role-mentor .murabbi-portal-content a,.murabbi-role-admin .murabbi-portal-content a{color:#0D5C46}
