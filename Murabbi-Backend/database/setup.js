@@ -3,7 +3,7 @@ const mongoose = require("mongoose");
 require("dotenv").config();
 
 // Import all Murabbi database models
-const User = require("../models/user");
+const User = require("../models/User");
 const CommunityProgram = require("../models/CommunityProgram");
 const Event = require("../models/Event");
 const Goal = require("../models/Goal");
@@ -14,6 +14,8 @@ const Participation = require("../models/Participation");
 const PushSubscription = require("../models/PushSubscription");
 const SessionRecording = require("../models/SessionRecording");
 const VolunteerRegistration = require("../models/VolunteerRegistration");
+const CounselingRequest = require("../models/CounselingRequest");
+const RiskSignal = require("../models/RiskSignal");
 
 const MONGO_URI =
   process.env.MONGO_URI ||
@@ -31,7 +33,9 @@ const models = [
   Participation,
   PushSubscription,
   SessionRecording,
-  VolunteerRegistration
+  VolunteerRegistration,
+  CounselingRequest,
+  RiskSignal
 ];
 
 async function setupDatabase() {

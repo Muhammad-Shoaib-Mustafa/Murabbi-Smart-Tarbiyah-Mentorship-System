@@ -6,7 +6,7 @@ const Event = require('../models/Event');
 
 const getUserId = (req) => req.user?._id || req.user?.id;
 
-const isAdmin = (req) => req.user?.role === 'admin';
+const isAdmin = (req) => ['admin', 'coordinator'].includes(req.user?.role);
 
 
 // 1. STUDENT REGISTERS FOR AN EVENT

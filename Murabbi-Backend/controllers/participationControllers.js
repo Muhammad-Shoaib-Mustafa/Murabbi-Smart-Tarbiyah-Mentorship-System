@@ -5,7 +5,7 @@ const Participation = require('../models/Participation');
 const VolunteerRegistration = require('../models/VolunteerRegistration');
 const Event = require('../models/Event');
 
-const isAdmin = (req) => req.user?.role === 'admin';
+const isAdmin = (req) => ['admin', 'coordinator'].includes(req.user?.role);
 
 const getUserId = (req) => req.user?._id || req.user?.id;
 

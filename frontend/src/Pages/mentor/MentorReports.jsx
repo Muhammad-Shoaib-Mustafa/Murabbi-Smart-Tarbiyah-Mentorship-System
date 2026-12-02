@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { apiRequest } from '../../services/api';
 import {
   Users, CalendarDays, CheckCircle2, Award, BookOpen, Download,
   FileSpreadsheet, FileText, Eye, X, Mail, GraduationCap, Target,
@@ -99,7 +100,7 @@ export default function MentorReports({
   setMentorFeedback, u = {}, myMentees = [], metricCardStyle,
   metricLabelStyle, metricValueStyle, avgScore = 0, cardStyle = {},
   cardTitleStyle = {}, exportCsv, ExportBar, menteeStats = [],
-  thStyle = {}, tdStyle = {},
+  thStyle = {}, tdStyle = {}, refreshSessions,
 }) {
   const [detail, setDetail] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -113,7 +114,7 @@ export default function MentorReports({
   const totalSessions = mentorSessions.length;
   const completedCount = completedSessions.length;
 
-  const saveFeedback = () => {
+  const saveFeedback = async () => {
     const session = mentorSessions.find((s) => String(s.id) === String(feedbackSession) && s.status === 'completed');
     if (!session || !String(feedbackText || '').trim()) {
       setNotice?.({ type: 'error', text: 'Select a completed session and enter feedback.' });
@@ -128,9 +129,21 @@ export default function MentorReports({
       createdAt: new Date().toISOString(),
     };
     setSaving(true);
-    setMentorFeedback?.((prev) => [entry, ...(Array.isArray(prev) ? prev.filter((f) => !(String(f.sessionId) === String(session.id) && f.mentorEmail === u.email)) : [])]);
-    setNotice?.({ type: 'success', text: 'Session feedback saved on this device.' });
-    setSaving(false);
+    try {
+      if (session.backendId) {
+        await apiRequest(`/sessions/${session.backendId}/notes`, {
+          method: 'PATCH',
+          body: JSON.stringify({ mentorFeedback: entry.text, mentorRating: entry.rating || null }),
+        });
+        await refreshSessions?.();
+      }
+      setMentorFeedback?.((prev) => [entry, ...(Array.isArray(prev) ? prev.filter((f) => !(String(f.sessionId) === String(session.id) && f.mentorEmail === u.email)) : [])]);
+      setNotice?.({ type: 'success', text: 'Session feedback saved. The student can see it on their sessions page.' });
+    } catch (error) {
+      setNotice?.({ type: 'error', text: `Feedback was not saved: ${error.message}` });
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (role !== 'mentor' || tab !== 'reports') return null;
@@ -162,7 +175,7 @@ export default function MentorReports({
       </div>
 
       <section style={{ ...cardStyle, background: '#fff', border: '1px solid #dce9e1', borderRadius: 17, padding: 'clamp(16px,2.5vw,23px)', boxShadow: '0 6px 20px rgba(13,59,41,.055)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 15 }}><span style={{ width: 36, height: 36, borderRadius: 11, display: 'grid', placeItems: 'center', background: '#eaf4ee', color: EMERALD }}><MessageSquareText size={18} /></span><div><h3 style={{ ...cardTitleStyle, margin: 0, color: EMERALD, fontSize: 17 }}>Session feedback form</h3><p style={{ margin: '4px 0 0', color: '#66796f', fontSize: 12 }}>Feedback is linked to a completed session. Avoid including confidential counselling disclosures in this browser-based prototype.</p></div></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 15 }}><span style={{ width: 36, height: 36, borderRadius: 11, display: 'grid', placeItems: 'center', background: '#eaf4ee', color: EMERALD }}><MessageSquareText size={18} /></span><div><h3 style={{ ...cardTitleStyle, margin: 0, color: EMERALD, fontSize: 17 }}>Session feedback form</h3><p style={{ margin: '4px 0 0', color: '#66796f', fontSize: 12 }}>Feedback is linked to a completed session. The student can read this feedback. Keep confidential counseling details out of it.</p></div></div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '14px 16px' }}>
           <div style={{ minWidth: 0 }}><label htmlFor="mr-completed-session" style={{ display: 'block', fontWeight: 800, color: '#29483a', fontSize: 12, marginBottom: 7 }}>Completed session</label><select id="mr-completed-session" className="mr-field" style={{ ...inputStyle, width: '100%', minHeight: 43, boxSizing: 'border-box', borderRadius: 10, background: '#fbfdfb' }} value={feedbackSession || ''} onChange={(e) => { const id = e.target.value; setFeedbackSession(id); const existing = mentorFeedbackMine.find((f) => String(f.sessionId) === String(id)); setFeedbackText(existing?.text || ''); setFeedbackRating(String(existing?.rating || 5)); }}><option value="">Select a completed session</option>{completedSessions.map((s) => <option key={s.id} value={s.id}>{s.menteeName || 'Student'} — {s.date || 'Date unavailable'} — {s.topic || 'Mentorship session'}</option>)}</select></div>
           <div style={{ minWidth: 0 }}><label htmlFor="mr-feedback-rating" style={{ display: 'block', fontWeight: 800, color: '#29483a', fontSize: 12, marginBottom: 7 }}>Session progress rating</label><select id="mr-feedback-rating" className="mr-field" style={{ ...inputStyle, width: '100%', minHeight: 43, boxSizing: 'border-box', borderRadius: 10, background: '#fbfdfb' }} value={feedbackRating || '5'} onChange={(e) => setFeedbackRating(e.target.value)}>{[1,2,3,4,5].map((n) => <option key={n} value={n}>{n} / 5</option>)}</select></div>

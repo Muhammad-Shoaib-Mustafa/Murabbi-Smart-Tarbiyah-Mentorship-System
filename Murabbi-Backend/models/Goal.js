@@ -38,10 +38,24 @@ const goalSchema = new mongoose.Schema({
     default: 'pending'
   },
   mentorReview: { type: String, default: '', maxlength: 2000 },
+  // Mentor decision on the goal: approved, rejected (needs changes) or pending review
+  approvalStatus: {
+    type: String,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'pending'
+  },
+  completedAt: { type: Date, default: null },
   reviewedAt: { type: Date, default: null }
 }, {
   timestamps: true,
   collection: 'goals'
+});
+
+// Record when a goal was completed, for the 90-day growth score.
+goalSchema.pre('save', function () {
+  if (this.isModified('status')) {
+    this.completedAt = this.status === 'done' ? (this.completedAt || new Date()) : null;
+  }
 });
 
 goalSchema.index({ owner: 1, createdAt: -1 });

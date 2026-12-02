@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Play, Trash2, Download, Video, Clock3, AlertCircle, FolderOpen, ShieldCheck, ArrowDownToLine, CalendarDays } from 'lucide-react';
-import { recordingService } from '../../services/recordingservice';
+import { recordingService } from '../../services/recordingService';
 export default function MySessionLibrary({ user }) {
   const [items,setItems]=useState([]),[error,setError]=useState(''),[loading,setLoading]=useState(true),[activeUrl,setActiveUrl]=useState('');
   const refresh=async()=>{setLoading(true);setError('');try{setItems(await recordingService.list(user?.email));}catch(e){setError(e.message||'Could not load your recordings.');}finally{setLoading(false);}};

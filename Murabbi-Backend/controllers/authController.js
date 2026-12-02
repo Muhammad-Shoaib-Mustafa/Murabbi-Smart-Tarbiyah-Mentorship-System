@@ -1,26 +1,18 @@
 
 const User = require("../models/User");
-const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const {
   sendVerificationEmail,
   sendPasswordResetEmail
 } = require("../services/notificationDelivery");
+const { passwordProblem, POLICY_MESSAGE } = require("../services/passwordPolicy");
+const { signToken } = require("../services/tokens");
 
 // ==========================================
-// TOKEN GENERATION
+// TOKEN GENERATION (HS256, lifetime from JWT_EXPIRES_IN)
 // ==========================================
 
-const generateToken = (user) => {
-  return jwt.sign(
-    {
-      id: user._id,
-      role: user.role,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-};
+const generateToken = (user) => signToken(user);
 
 // ==========================================
 // USER RESPONSE FORMAT
@@ -66,6 +58,25 @@ const formatUser = (user) => {
 
     assignedMentorEmail: populatedMentor?.email || null,
     mentorEmail: populatedMentor?.email || null,
+
+    isActive: user.isActive !== false,
+    phone: user.phone || "",
+    bio: user.bio || "",
+    gpa: user.gpa || "",
+    categories: Array.isArray(user.categories) ? user.categories : [],
+    linkedin: user.linkedin || "",
+    github: user.github || "",
+    website: user.website || "",
+    officeHours: user.officeHours || "",
+    availability: user.availability
+      ? {
+          days: Array.isArray(user.availability.days) ? user.availability.days : [],
+          startTime: user.availability.startTime || "09:00",
+          endTime: user.availability.endTime || "17:00",
+        }
+      : null,
+    capacity: user.capacity || 8,
+    createdAt: user.createdAt,
   };
 };
 
@@ -118,7 +129,8 @@ const createConfiguredAdmin = async (email, password, role) => {
     !configuredEmail ||
     !configuredPassword ||
     !safeCompare(email, configuredEmail) ||
-    !safeCompare(password, configuredPassword)
+    !safeCompare(password, configuredPassword) ||
+    passwordProblem(configuredPassword)
   ) {
     return null;
   }
@@ -175,10 +187,10 @@ const signup = async (req, res) => {
       });
     }
 
-    if (String(password).length < 8) {
+    if (passwordProblem(password)) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 8 characters long.",
+        message: POLICY_MESSAGE,
       });
     }
 
@@ -544,17 +556,10 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    const strongPassword =
-      newPassword.length >= 8 &&
-      /^[A-Z]/.test(newPassword) &&
-      /[a-z]/.test(newPassword) &&
-      /\d/.test(newPassword) &&
-      /[^A-Za-z0-9]/.test(newPassword);
-
-    if (!strongPassword) {
+    if (passwordProblem(newPassword)) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 8 characters and include an uppercase first letter, a lowercase letter, a number and a special character."
+        message: POLICY_MESSAGE
       });
     }
 
@@ -598,6 +603,10 @@ const resetPassword = async (req, res) => {
 
     user.passwordResetCodeHash = null;
     user.passwordResetExpiresAt = null;
+
+    // Entering the emailed reset code proves the user owns this address,
+    // which lets admin-created accounts activate themselves.
+    user.isEmailVerified = true;
 
     await user.save();
 
@@ -687,6 +696,19 @@ let user = await User.findOne({
       });
     }
 
+    // Maintenance mode blocks everyone except administrators.
+    const { getSettings } = require("../services/systemSettings");
+    const settings = await getSettings();
+    if (settings.maintenanceMode && user.role !== "admin") {
+      return res.status(503).json({
+        success: false,
+        code: "MAINTENANCE",
+        message: "Murabbi is under maintenance. Please try again later.",
+      });
+    }
+
+    await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+
     const token = generateToken(user);
 
     return res.status(200).json({
@@ -740,6 +762,204 @@ const getMe = async (req, res) => {
 };
 
 // ==========================================
+// UPDATE CURRENT USER PROFILE
+// ==========================================
+
+const PROFILE_FIELDS = {
+  common: ["fullName", "department", "phone", "avatar", "bio"],
+  mentee: ["semester", "rollNo", "gpa"],
+  mentor: ["categories", "linkedin", "github", "website", "officeHours", "availability", "capacity"],
+  admin: [],
+};
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const buildProfileUpdate = (body = {}, role = "mentee") => {
+  const allowed = [...PROFILE_FIELDS.common, ...(PROFILE_FIELDS[role] || [])];
+  const update = {};
+
+  for (const field of allowed) {
+    if (body[field] === undefined) continue;
+    const value = body[field];
+
+    if (field === "fullName") {
+      const name = String(value || "").trim();
+      if (name.length < 2 || name.length > 100) {
+        throw new Error("Full name must be between 2 and 100 characters.");
+      }
+      update.fullName = name;
+    } else if (field === "avatar") {
+      const avatar = String(value || "");
+      if (avatar && !/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(avatar) && !/^https?:\/\//i.test(avatar)) {
+        throw new Error("Profile picture must be an image.");
+      }
+      if (avatar.length > 400000) {
+        throw new Error("Profile picture is too large. Please choose a smaller image.");
+      }
+      update.avatar = avatar;
+    } else if (field === "categories") {
+      if (!Array.isArray(value)) throw new Error("Categories must be a list.");
+      update.categories = value.map((item) => String(item).trim()).filter(Boolean).slice(0, 20);
+    } else if (field === "availability") {
+      const days = Array.isArray(value?.days)
+        ? value.days
+        : String(value?.days || "").split(",");
+      const startTime = String(value?.startTime || "09:00");
+      const endTime = String(value?.endTime || "17:00");
+      if (!TIME_PATTERN.test(startTime) || !TIME_PATTERN.test(endTime)) {
+        throw new Error("Availability times must use the HH:MM format.");
+      }
+      if (startTime >= endTime) {
+        throw new Error("Availability end time must be after the start time.");
+      }
+      update.availability = {
+        days: days.map((day) => String(day).trim()).filter(Boolean),
+        startTime,
+        endTime,
+      };
+    } else if (field === "capacity") {
+      const capacity = Number(value);
+      if (!Number.isInteger(capacity) || capacity < 1 || capacity > 100) {
+        throw new Error("Mentee capacity must be a whole number between 1 and 100.");
+      }
+      update.capacity = capacity;
+    } else {
+      update[field] = String(value ?? "").trim().slice(0, 1500);
+    }
+  }
+
+  return update;
+};
+
+const updateMe = async (req, res) => {
+  try {
+    let update;
+    try {
+      update = buildProfileUpdate(req.body, req.user.role);
+    } catch (validationError) {
+      return res.status(400).json({
+        success: false,
+        message: validationError.message,
+      });
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id || req.user._id,
+      { $set: update },
+      { new: true, runValidators: true }
+    ).populate("assignedMentor", "fullName email department role");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      user: formatUser(user),
+    });
+  } catch (error) {
+    console.error("Update profile error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update your profile.",
+    });
+  }
+};
+
+// ==========================================
+// CHANGE PASSWORD
+// ==========================================
+
+const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: "Current and new passwords are required.",
+      });
+    }
+
+    if (passwordProblem(newPassword)) {
+      return res.status(400).json({
+        success: false,
+        message: POLICY_MESSAGE,
+      });
+    }
+
+    const user = await User.findById(req.user.id || req.user._id).select("+password");
+
+    if (!user || !(await user.comparePassword(currentPassword))) {
+      return res.status(401).json({
+        success: false,
+        message: "Your current password is incorrect.",
+      });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    // Older tokens stop working after a password change, so the current
+    // device gets a fresh one.
+    return res.status(200).json({
+      success: true,
+      token: generateToken(user),
+      message: "Password changed successfully.",
+    });
+  } catch (error) {
+    console.error("Change password error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to change your password.",
+    });
+  }
+};
+
+// ==========================================
+// DELETE CURRENT USER ACCOUNT
+// ==========================================
+
+const deleteMe = async (req, res) => {
+  try {
+    if (req.user.role === "admin") {
+      return res.status(400).json({
+        success: false,
+        message: "Administrator accounts cannot be self-deleted.",
+      });
+    }
+
+    const { removeUserAndLinkedRecords } = require("../services/userCleanup");
+    const removed = await removeUserAndLinkedRecords(req.user.id || req.user._id);
+
+    if (!removed) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Your account and linked records were deleted.",
+    });
+  } catch (error) {
+    console.error("Delete account error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete your account.",
+    });
+  }
+};
+
+// ==========================================
 // EXPORTS
 // ==========================================
 
@@ -747,6 +967,11 @@ module.exports = {
   signup,
   login,
   getMe,
+  updateMe,
+  changePassword,
+  deleteMe,
+  formatUser,
+  buildProfileUpdate,
   verifyEmail,
   resendVerification,
   forgotPassword,

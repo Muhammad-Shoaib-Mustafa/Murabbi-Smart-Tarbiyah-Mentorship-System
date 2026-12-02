@@ -78,12 +78,42 @@ export default function SystemSettings({
             <label style={fieldLabel} htmlFor="murabbi-mentee-capacity"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><UsersRound size={14}/> Default mentee capacity per mentor</span></label>
             <input id="murabbi-mentee-capacity" className="murabbi-settings-field" type="number" min="1" max="100" step="1" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={settings.maxMentees || '8'} onChange={(event) => update('maxMentees', event.target.value)} required />
           </div>
+          <div style={fieldWrap}>
+            <label style={fieldLabel} htmlFor="murabbi-weekly-sessions">Sessions per student per mentor each week</label>
+            <input id="murabbi-weekly-sessions" className="murabbi-settings-field" type="number" min="1" max="21" step="1" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={settings.maxSessionsPerWeek ?? 3} onChange={(event) => update('maxSessionsPerWeek', event.target.value)} required />
+          </div>
+          <div style={fieldWrap}>
+            <label style={fieldLabel} htmlFor="murabbi-chat-retention">Delete AI chats after (days)</label>
+            <input id="murabbi-chat-retention" className="murabbi-settings-field" type="number" min="7" max="730" step="1" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={settings.chatRetentionDays ?? 180} onChange={(event) => update('chatRetentionDays', event.target.value)} required />
+          </div>
+          <div style={fieldWrap}>
+            <label style={fieldLabel} htmlFor="murabbi-inactivity-days">Risk alert after no goal or session activity (days)</label>
+            <input id="murabbi-inactivity-days" className="murabbi-settings-field" type="number" min="3" max="90" step="1" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={settings.inactivityDays ?? 14} onChange={(event) => update('inactivityDays', event.target.value)} required />
+          </div>
+          <div style={fieldWrap}>
+            <label style={fieldLabel} htmlFor="murabbi-login-days">Risk alert after no sign-in (days)</label>
+            <input id="murabbi-login-days" className="murabbi-settings-field" type="number" min="3" max="90" step="1" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={settings.loginInactivityDays ?? 21} onChange={(event) => update('loginInactivityDays', event.target.value)} required />
+          </div>
+        </div>
+        <div style={{ marginTop: 18 }}>
+          <div style={fieldLabel}>Crisis helplines (shown in the AI Psychiatrist)</div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {(settings.helplines || []).map((line, index) => (
+              <div key={index} className="murabbi-settings-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.3fr) auto', gap: 8 }}>
+                <input aria-label="Helpline name" className="murabbi-settings-field" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={line.name || ''} placeholder="Name" onChange={(event) => update('helplines', (settings.helplines || []).map((item, i) => (i === index ? { ...item, name: event.target.value } : item)))} />
+                <input aria-label="Helpline phone" className="murabbi-settings-field" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={line.phone || ''} placeholder="Phone" onChange={(event) => update('helplines', (settings.helplines || []).map((item, i) => (i === index ? { ...item, phone: event.target.value } : item)))} />
+                <input aria-label="Helpline note" className="murabbi-settings-field" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }} value={line.note || ''} placeholder="Note" onChange={(event) => update('helplines', (settings.helplines || []).map((item, i) => (i === index ? { ...item, note: event.target.value } : item)))} />
+                <button type="button" onClick={() => update('helplines', (settings.helplines || []).filter((_, i) => i !== index))} style={{ border: '1px solid #fecaca', background: '#fff7f7', color: '#b91c1c', borderRadius: 10, padding: '0 12px', cursor: 'pointer', fontWeight: 800 }}>Remove</button>
+              </div>
+            ))}
+            <button type="button" onClick={() => update('helplines', [...(settings.helplines || []), { name: '', phone: '', note: '' }])} style={{ justifySelf: 'start', border: '1px solid #cfe4d8', background: '#f2faf5', color: '#0b6b5c', borderRadius: 10, padding: '8px 12px', cursor: 'pointer', fontWeight: 800 }}>Add helpline</button>
+          </div>
         </div>
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: 11, marginTop: 18, padding: 13, border: '1px solid #e1ebe5', borderRadius: 11, background: '#f7faf8', cursor: 'pointer' }}>
           <input type="checkbox" checked={!!settings.maintenance} onChange={(event) => update('maintenance', event.target.checked)} style={{ width: 17, height: 17, marginTop: 1, accentColor: '#0e7651' }}/>
           <span>
             <strong style={{ display: 'block', color: '#164b38', fontSize: 12 }}>Maintenance mode</strong>
-            <span style={{ display: 'block', marginTop: 3, color: '#65796f', fontSize: 11, lineHeight: 1.5 }}>Operational flag for planned maintenance. This control does not itself block user access until a backend enforcement rule is implemented.</span>
+            <span style={{ display: 'block', marginTop: 3, color: '#65796f', fontSize: 11, lineHeight: 1.5 }}>While maintenance mode is on, only administrators can sign in. Students, mentors and coordinators see a maintenance message.</span>
           </span>
         </label>
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 18 }}>

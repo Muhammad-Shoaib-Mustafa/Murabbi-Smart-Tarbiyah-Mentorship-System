@@ -420,18 +420,53 @@ router.patch(
         });
       }
 
-      goal.mentorReview = String(
-        req.body.mentorReview || ''
-      ).trim().slice(0, 2000);
+      if (Object.prototype.hasOwnProperty.call(req.body, 'mentorReview')) {
+        goal.mentorReview = String(
+          req.body.mentorReview || ''
+        ).trim().slice(0, 2000);
+      }
+
+      const decision = req.body.decision || req.body.approvalStatus;
+      if (decision !== undefined) {
+        if (!['approved', 'rejected', 'pending'].includes(decision)) {
+          return res.status(400).json({
+            message: 'Decision must be approved, rejected or pending.'
+          });
+        }
+        goal.approvalStatus = decision;
+      }
 
       goal.reviewedAt = new Date();
 
       await goal.save();
 
+      try {
+        const { createForUser } = require('../controllers/notificationController');
+        const verdict = goal.approvalStatus === 'approved'
+          ? 'approved'
+          : goal.approvalStatus === 'rejected'
+            ? 'asked for changes to'
+            : 'reviewed';
+        await createForUser(
+          { _id: student._id, email: student.email, fullName: student.fullName, role: 'mentee' },
+          req.user,
+          {
+            title: 'Goal reviewed by your mentor',
+            message: req.user.fullName + ' ' + verdict + ' your goal "' + goal.title + '".',
+            type: 'goal',
+            link: '/mentee/goals',
+            channels: ['inapp']
+          }
+        );
+      } catch (notifyError) {
+        console.error('Goal review notification failed:', notifyError.message);
+      }
+
       res.json({
         goal: {
           id: String(goal._id),
           mentorReview: goal.mentorReview,
+          approvalStatus: goal.approvalStatus,
           reviewedAt: goal.reviewedAt
         }
       });

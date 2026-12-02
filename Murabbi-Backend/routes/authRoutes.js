@@ -8,6 +8,9 @@ const {
   signup,
   login,
   getMe,
+  updateMe,
+  changePassword,
+  deleteMe,
   verifyEmail,
   resendVerification,
   forgotPassword,
@@ -17,6 +20,9 @@ const {
 const {
   protect
 } = require("../middleware/authMiddleware");
+
+const { listMentors } = require("../controllers/adminUserController");
+const { loginLimiter, signupLimiter } = require("../middleware/security");
 
 // ==========================================
 // PASSWORD RESET RATE LIMITERS
@@ -49,16 +55,16 @@ const resetPasswordLimiter = rateLimit({
 // ==========================================
 
 // Student and Mentor Signup
-router.post("/signup", signup);
+router.post("/signup", signupLimiter, signup);
 
 // Student, Mentor and Admin Login
-router.post("/login", login);
+router.post("/login", loginLimiter, login);
 
 // Verify Email OTP
-router.post("/verify-email", verifyEmail);
+router.post("/verify-email", signupLimiter, verifyEmail);
 
 // Resend Email Verification OTP
-router.post("/resend-verification", resendVerification);
+router.post("/resend-verification", signupLimiter, resendVerification);
 
 // Request Password Reset OTP
 router.post(
@@ -76,5 +82,13 @@ router.post(
 
 // Get Current Logged-in User
 router.get("/me", protect, getMe);
+
+// Update / delete the current user's own profile
+router.patch("/me", protect, updateMe);
+router.delete("/me", protect, deleteMe);
+router.post("/change-password", protect, changePassword);
+
+// Directory of active mentors for students browsing mentor profiles
+router.get("/mentors", protect, listMentors);
 
 module.exports = router;

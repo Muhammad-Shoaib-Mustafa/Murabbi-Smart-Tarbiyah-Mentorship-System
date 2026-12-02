@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const CommunityProgram = require('../models/CommunityProgram');
 
 // Check whether the logged-in user is an admin.
-const isAdmin = (req) => req.user?.role === 'admin';
+const isAdmin = (req) => ['admin', 'coordinator'].includes(req.user?.role);
 
 // Get the authenticated user's MongoDB ID.
 const getUserId = (req) => req.user?._id || req.user?.id;

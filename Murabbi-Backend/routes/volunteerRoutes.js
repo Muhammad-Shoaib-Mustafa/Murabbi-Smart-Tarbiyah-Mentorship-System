@@ -40,21 +40,21 @@ router.patch(
 // Admin: view all registrations
 router.get(
   '/',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   getAllRegistrations
 );
 
 // Admin: approve a registration
 router.patch(
   '/:id/approve',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   approveRegistration
 );
 
 // Admin: reject a registration
 router.patch(
   '/:id/reject',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   rejectRegistration
 );
 

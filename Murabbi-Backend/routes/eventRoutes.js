@@ -24,28 +24,28 @@ router.get('/:id', getEventById);
 // Create a new event (Admin only)
 router.post(
   '/',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   createEvent
 );
 
 // Update event details (Admin only)
 router.put(
   '/:id',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   updateEvent
 );
 
 // Cancel an event (Admin only)
 router.patch(
   '/:id/cancel',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   cancelEvent
 );
 
 // Archive an event (Admin only)
 router.patch(
   '/:id/archive',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   archiveEvent
 );
 

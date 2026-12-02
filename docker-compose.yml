@@ -1,0 +1,56 @@
+# Production-style stack: MongoDB, the API and the frontend behind nginx.
+#
+#   cp deploy/production.env.example deploy/production.env   # then fill it in
+#   docker compose up -d --build
+#   docker compose exec backend npm run db:setup
+#
+# The site is served on port 8080 over plain HTTP. Put HTTPS in front of it
+# (see DEPLOYMENT.md). For a managed database such as MongoDB Atlas, set
+# MONGO_URI in deploy/production.env and remove the mongo service.
+
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-murabbi}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in a .env file next to docker-compose.yml}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    # Not published to the host; only the backend can reach it.
+
+  backend:
+    build:
+      context: .
+      dockerfile: Murabbi-Backend/Dockerfile
+    restart: unless-stopped
+    env_file: deploy/production.env
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      TRUST_PROXY: "1"
+      # Bundled database. For MongoDB Atlas, delete this line and set
+      # MONGO_URI in deploy/production.env instead.
+      MONGO_URI: mongodb://${MONGO_ROOT_USER:-murabbi}:${MONGO_ROOT_PASSWORD}@mongo:27017/murabbi?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: frontend
+      args:
+        VITE_API_BASE_URL: /api
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:

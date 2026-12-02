@@ -26,19 +26,19 @@ router.get('/:id', getCommunityProgramById);
 // Admin-only routes
 router.post(
   '/',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   createCommunityProgram
 );
 
 router.put(
   '/:id',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   updateCommunityProgram
 );
 
 router.delete(
   '/:id',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   deleteCommunityProgram
 );
 

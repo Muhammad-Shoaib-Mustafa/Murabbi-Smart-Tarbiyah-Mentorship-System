@@ -26,42 +26,42 @@ router.get(
 // Admin: view all participation records
 router.get(
   '/',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   getAllParticipations
 );
 
 // Admin: mark attendance
 router.post(
   '/attendance',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   markAttendance
 );
 
 // Admin: approve volunteer hours
 router.patch(
   '/:id/approve-hours',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   approveVolunteerHours
 );
 
 // Admin: update leadership achievements
 router.patch(
   '/:id/achievement',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   updateAchievement
 );
 
 // Admin: issue a certificate
 router.post(
   '/:id/certificate',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   issueCertificate
 );
 
 // Admin: view a specific participation record
 router.get(
   '/:id',
-  authorize('admin'),
+  authorize('admin', 'coordinator'),
   getParticipationById
 );
 

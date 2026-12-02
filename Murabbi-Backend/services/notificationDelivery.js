@@ -11,11 +11,9 @@ let emailTransporter = null;
 // MURABBI LOGO CONFIGURATION
 // ==========================================
 
-const logoPath = path.resolve(
-  'C:\\Users\\USER\\OneDrive\\Desktop\\Murabbi\\frontend\\public\\logo.png'
-);
-console.log('Murabbi logo path:', logoPath);
-console.log('Murabbi logo exists:', fs.existsSync(logoPath));
+const logoPath = process.env.MURABBI_LOGO_PATH
+  ? path.resolve(process.env.MURABBI_LOGO_PATH)
+  : path.resolve(__dirname, '..', '..', 'frontend', 'public', 'logo.png');
 
 function getLogoAttachment() {
   if (!fs.existsSync(logoPath)) {
@@ -570,6 +568,12 @@ async function sendVerificationEmail(user, otp) {
   const transporter = getEmailTransporter();
 
   if (!transporter) {
+    // Local development without SMTP: print the code so accounts can still
+    // be verified. Never do this in production.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[Murabbi DEV] email verification code for ${user?.email}: ${otp}`);
+      return { messageId: 'dev-console' };
+    }
     throw new Error("Gmail SMTP credentials are missing");
   }
 
@@ -664,6 +668,12 @@ async function sendPasswordResetEmail(user, otp) {
   const transporter = getEmailTransporter();
 
   if (!transporter) {
+    // Local development without SMTP: print the code so accounts can still
+    // be verified. Never do this in production.
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[Murabbi DEV] password reset code for ${user?.email}: ${otp}`);
+      return { messageId: 'dev-console' };
+    }
     throw new Error("Gmail SMTP credentials are missing");
   }
 

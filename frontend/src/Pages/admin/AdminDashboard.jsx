@@ -1,19 +1,21 @@
 import React from 'react';
 import {
   BarChart3, ShieldCheck, Shuffle, CalendarDays, ClipboardList,
-  HandHeart, FileText, Settings, Users
+  HandHeart, FileText, Settings, Users, BellRing, LineChart
 } from 'lucide-react';
 
 /** Administrator sidebar. Items/routes remain registered in App.jsx. */
 export default function AdminDashboard({ tab, setActiveTab, navBtnStyle }) {
   const items = [
-    { tab: 'overview', label: 'System Analytics', icon: BarChart3 },
+    { tab: 'overview', label: 'System Overview', icon: BarChart3 },
+    { tab: 'analytics', label: 'Institutional Analytics', icon: LineChart },
     { tab: 'users', label: 'User Management', icon: ShieldCheck },
     { tab: 'allocations', label: 'Mentor Allocations', icon: Shuffle },
     { tab: 'events', label: 'Events Management', icon: CalendarDays },
     { tab: 'volunteer-registrations', label: 'Volunteer Registrations', icon: Users },
     { tab: 'participation', label: 'Participation Records', icon: ClipboardList },
     { tab: 'counseling', label: 'Counseling Requests', icon: HandHeart },
+    { tab: 'risk-alerts', label: 'Risk Alerts', icon: BellRing },
     { tab: 'reports', label: 'Reports & Analytics', icon: FileText },
     { tab: 'settings', label: 'System Settings', icon: Settings },
   ];

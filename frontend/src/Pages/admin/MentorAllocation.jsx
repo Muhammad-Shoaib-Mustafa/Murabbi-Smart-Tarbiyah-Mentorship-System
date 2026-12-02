@@ -71,7 +71,7 @@ export default function MentorAllocation({ students, mentors, defCap, onAssign, 
         </button>
       </header>
 
-      <p className="murabbi-match-explainer">Suggestions use profile matching: department fit, remaining mentor capacity and availability. The scikit-learn model can replace this scoring once the backend is connected.</p>
+      <p className="murabbi-match-explainer">Each mentor is scored out of 100 on profile fit: department match (55), remaining capacity (35) and published availability (10). Auto-assign gives every unassigned student their best match and saves it to the database.</p>
 
       {unassigned.length === 0 && <div className="murabbi-match-status"><span>✓</span> Every student already has a mentor.</div>}
       {unassigned.length > 0 && mentors.length === 0 && <div className="murabbi-match-status muted">No mentors are registered yet.</div>}

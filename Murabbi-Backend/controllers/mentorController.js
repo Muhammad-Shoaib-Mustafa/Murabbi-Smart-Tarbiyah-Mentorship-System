@@ -84,7 +84,7 @@ const getMentorDashboard = async (req, res) => {
 
       User.find(menteeFilter)
         .select(
-          "fullName email department semester rollNo isActive createdAt"
+          "fullName email department semester rollNo phone avatar isActive createdAt"
         )
         .sort({ createdAt: -1 })
         .limit(5)
@@ -185,7 +185,7 @@ const getAssignedMentees = async (req, res) => {
     const [mentees, totalMentees] = await Promise.all([
       User.find(filter)
         .select(
-          "fullName email department semester rollNo isActive createdAt"
+          "fullName email department semester rollNo phone avatar isActive createdAt"
         )
         .sort({ createdAt: -1 })
         .skip((page - 1) * limit)
