@@ -104,7 +104,7 @@ test("students can update their own profile", async () => {
 test("mentors can save availability and categories", async () => {
   const { status, data } = await api("PATCH", "/auth/me", {
     token: tokens.mentor,
-    body: { categories: ["academic"], availability: { days: "Monday, Friday", startTime: "10:00", endTime: "15:00" } },
+    body: { categories: ["career"], availability: { days: "Monday, Friday", startTime: "10:00", endTime: "15:00" } },
   });
   assert.equal(status, 200, data.message);
   assert.deepEqual(data.user.availability.days, ["Monday", "Friday"]);

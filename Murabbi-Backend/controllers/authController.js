@@ -618,6 +618,10 @@ const resetPassword = async (req, res) => {
     user.passwordResetCodeHash = null;
     user.passwordResetExpiresAt = null;
 
+    // Entering the emailed reset code proves the user owns this address,
+    // which lets admin-created accounts activate themselves.
+    user.isEmailVerified = true;
+
     await user.save();
 
     return res.status(200).json({

@@ -24,12 +24,12 @@ const ACCOUNTS = [
   {
     key: "mentor1", fullName: "Dr. Ayesha Khan", email: "mentor.demo@murabbi.com", role: "mentor", department: "Computer Science",
     bio: "Assistant professor who mentors students on study habits, career planning and character building.",
-    categories: ["academic", "career", "tarbiyah"], officeHours: "Mon and Wed, 2 to 4 PM"
+    categories: ["career", "islamic", "emotional"], officeHours: "Mon and Wed, 2 to 4 PM"
   },
   {
     key: "mentor2", fullName: "Mr. Bilal Ahmed", email: "mentor2.demo@murabbi.com", role: "mentor", department: "Software Engineering",
     bio: "Industry mentor focusing on projects, internships and leadership.",
-    categories: ["career", "leadership"], officeHours: "Tue and Thu, 11 AM to 1 PM"
+    categories: ["career", "wellbeing"], officeHours: "Tue and Thu, 11 AM to 1 PM"
   },
   { key: "student1", fullName: "Fatima Ali", email: "student.demo@murabbi.com", role: "mentee", department: "Computer Science", semester: "5th Semester", rollNo: "CS-2101", mentor: "mentor1" },
   { key: "student2", fullName: "Hamza Raza", email: "student2.demo@murabbi.com", role: "mentee", department: "Computer Science", semester: "3rd Semester", rollNo: "CS-2302", mentor: "mentor1" },

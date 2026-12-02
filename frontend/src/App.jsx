@@ -38,7 +38,7 @@ import MySessionLibrary from './Pages/mentee/MySessionLibrary';
 import { communityService } from './services/communityservice';
 import { recordingService } from './services/recordingService';
 
-import { TOKEN_KEY, setAuthToken, apiRequest } from './services/api';
+import { TOKEN_KEY, API_BASE, setAuthToken, apiRequest } from './services/api';
 import { connectNotificationSocket } from './services/notificationService';
 
 import {
@@ -230,6 +230,47 @@ const extractCreatedCommunityItem = (response) => {
   return candidate && typeof candidate === 'object' && !Array.isArray(candidate) ? candidate : null;
 };
 const USERS_KEY = 'm_users';
+
+// Normalise a user record returned by the API into the shape the portals use.
+const fromApiUser = (user = {}, extra = {}) => ({
+  ...user,
+  ...extra,
+  id: String(user.id || user._id || ''),
+  email: String(user.email || '').trim().toLowerCase(),
+  mentorEmail: String(extra.mentorEmail ?? user.mentorEmail ?? user.assignedMentorEmail ?? user.assignedMentor?.email ?? '').trim().toLowerCase(),
+  suspended: user.isActive === false,
+});
+
+// Merge API users into the local list by email; API values win.
+const mergeUsers = (prev, incoming, { replaceRole } = {}) => {
+  const byEmail = new Map();
+  prev
+    .filter((user) => !replaceRole || user.role !== replaceRole)
+    .forEach((user) => byEmail.set(String(user.email || '').trim().toLowerCase(), user));
+  incoming.forEach((user) => {
+    const key = String(user.email || '').trim().toLowerCase();
+    byEmail.set(key, { ...(byEmail.get(key) || {}), ...user });
+  });
+  return [...byEmail.values()];
+};
+
+const fromApiCounseling = (request = {}) => ({
+  ...request,
+  id: String(request.id || request._id || ''),
+  studentEmail: String(request.studentEmail || '').trim().toLowerCase(),
+  mentorEmail: String(request.mentorEmail || '').trim().toLowerCase(),
+});
+
+const fromApiSignal = (signal = {}) => ({
+  id: String(signal.id || signal._id || ''),
+  studentEmail: String(signal.studentEmail || '').trim().toLowerCase(),
+  level: signal.level === 'inactivity' ? 'stress' : signal.level,
+  source: signal.source,
+  reason: signal.reason || '',
+  acknowledged: Boolean(signal.acknowledged),
+  at: signal.at || signal.createdAt,
+  server: true,
+});
 const SESSIONS_KEY = 'm_sessions';
 const GOALS_KEY = 'm_goals';
 
@@ -790,6 +831,7 @@ const [resetPassword2, setResetPassword2] = useState('');
   const [counselingRequests, setCounselingRequests] = useState(() => read('murabbi_demo_counseling', []));
   const [counselingTopic, setCounselingTopic] = useState('');
   const [counselingPreference, setCounselingPreference] = useState('In person');
+  const [counselingUrgency, setCounselingUrgency] = useState('Normal');
   const [mentorFeedback, setMentorFeedback] = useState(() => read('murabbi_mentor_feedback', []));
   const [feedbackSession, setFeedbackSession] = useState('');
   const [feedbackText, setFeedbackText] = useState('');
@@ -949,6 +991,58 @@ const [resetPassword2, setResetPassword2] = useState('');
       setActiveTab(currentUser.role === 'mentor' ? 'schedule' : 'sessions');
     }
   }, [currentUser?.role, sessionLoadComplete, sessions]);
+
+  // Load the people, counseling requests and risk alerts each role is allowed
+  // to see from MongoDB, so the portals work on any device.
+  const [directoryRefresh, setDirectoryRefresh] = useState(0);
+  useEffect(() => {
+    if (!currentUser || !localStorage.getItem(TOKEN_KEY)) return;
+    const role = currentUser.role;
+    const myEmail = String(currentUser.email || '').trim().toLowerCase();
+    let cancelled = false;
+    (async () => {
+      try {
+        if (role === 'admin') {
+          const data = await apiRequest('/admin/users');
+          if (!cancelled && Array.isArray(data.users)) {
+            const apiUsers = data.users.map((user) => fromApiUser(user));
+            // The database is the source of truth for every account.
+            setUsers((prev) => mergeUsers(prev.filter((user) => String(user.email || '').trim().toLowerCase() === myEmail), apiUsers));
+          }
+        } else if (role === 'mentee') {
+          const data = await apiRequest('/auth/mentors');
+          if (!cancelled && Array.isArray(data.mentors)) {
+            setUsers((prev) => mergeUsers(prev, data.mentors.map((mentor) => fromApiUser(mentor)), { replaceRole: 'mentor' }));
+          }
+        } else if (role === 'mentor') {
+          const data = await apiRequest('/mentor/mentees?limit=100');
+          if (!cancelled && Array.isArray(data.mentees)) {
+            const mentees = data.mentees.map((mentee) => fromApiUser({ ...mentee, role: 'mentee' }, { mentorEmail: myEmail }));
+            setUsers((prev) => mergeUsers(prev.filter((user) => !(user.role === 'mentee' && String(user.mentorEmail || '').trim().toLowerCase() === myEmail)), mentees));
+          }
+        }
+      } catch (error) {
+        if (!cancelled) console.error('Unable to load users from the server:', error);
+      }
+
+      try {
+        const data = await apiRequest('/counseling');
+        if (!cancelled && Array.isArray(data.requests)) setCounselingRequests(data.requests.map(fromApiCounseling));
+      } catch (error) {
+        if (!cancelled) console.error('Unable to load counseling requests:', error);
+      }
+
+      if (role === 'mentor' || role === 'admin') {
+        try {
+          const data = await apiRequest('/risk-alerts?days=30');
+          if (!cancelled && Array.isArray(data.signals)) setSignals(data.signals.map(fromApiSignal));
+        } catch (error) {
+          if (!cancelled) console.error('Unable to load risk alerts:', error);
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [sessionEmail, currentUser?.role, directoryRefresh]);
 
   useEffect(() => {
     try {
@@ -1440,10 +1534,16 @@ const handleAuthSubmit = async (e) => {
     setIsChatSending(true);
 
     try {
-      const response = await fetch('http://localhost:5000/api/ai/chat', {
+      // Send recent turns of this chat mode so the assistant keeps context.
+      const history = messages
+        .filter((item) => item.mode === activeMode && item.kind !== 'support' && typeof item.text === 'string' && item.text.trim())
+        .slice(-12)
+        .map((item) => ({ role: item.sender === 'user' ? 'user' : 'model', text: item.text }));
+      const chatToken = localStorage.getItem(TOKEN_KEY);
+      const response = await fetch(`${API_BASE}/ai/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: currentInput, agentType: activeMode })
+        headers: { 'Content-Type': 'application/json', ...(chatToken ? { Authorization: `Bearer ${chatToken}` } : {}) },
+        body: JSON.stringify({ message: currentInput, agentType: activeMode, history })
       });
 
       // Some server errors return HTML or an empty body; parse defensively.
@@ -2089,7 +2189,7 @@ const handleAuthSubmit = async (e) => {
   };
 
   // ----- actions -----
-  const addManualMentor = (e) => {
+  const addManualMentor = async (e) => {
     e.preventDefault();
     const name = manualMentor.fullName.trim();
     const mail = manualMentor.email.trim().toLowerCase();
@@ -2097,6 +2197,27 @@ const handleAuthSubmit = async (e) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { setNotice({ type: 'error', text: 'Enter a valid mentor email.' }); return; }
     if (users.some((x) => String(x.email || '').trim().toLowerCase() === mail)) { setNotice({ type: 'error', text: 'An account with this email already exists.' }); return; }
     const mentor = { id: `manual-${Date.now()}`, role: 'mentor', fullName: name, email: mail, department: manualMentor.department.trim() || 'Not specified', phone: manualMentor.phone.trim(), password: '', approvedByAdmin: true, manuallyAdded: true, availability: { startTime: manualMentor.startTime, endTime: manualMentor.endTime, days: manualMentor.days.split(',').map((d) => d.trim()).filter(Boolean) }, capacity: Math.max(1, Number(manualMentor.capacity) || 8), createdAt: new Date().toISOString() };
+    if (localStorage.getItem(TOKEN_KEY)) {
+      // Create a real backend account with a random temporary password. The mentor
+      // activates it with "Forgot password", which verifies their email and sets
+      // their own password.
+      const temp = `Tmp${crypto.getRandomValues(new Uint32Array(2)).join('')}!a`;
+      try {
+        const created = await apiRequest('/admin/users', { method: 'POST', body: JSON.stringify({ fullName: name, email: mail, password: temp, role: 'mentor', department: mentor.department, phone: mentor.phone }) });
+        const id = created.user?.id || created.user?._id;
+        let saved = { ...mentor, ...(created.user || {}), id: String(id || mentor.id) };
+        if (id) {
+          const patched = await apiRequest(`/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ availability: mentor.availability, capacity: mentor.capacity }) });
+          if (patched.user) saved = { ...saved, ...fromApiUser(patched.user), manuallyAdded: true };
+        }
+        setUsers((prev) => [...prev.filter((x) => String(x.email || '').trim().toLowerCase() !== mail), saved]);
+        setManualMentor({ fullName: '', email: '', department: '', phone: '', capacity: '8', startTime: '09:00', endTime: '17:00', days: 'Monday, Tuesday, Wednesday, Thursday, Friday' });
+        setNotice({ type: 'success', text: `Mentor account created for ${mail}. They can activate it from the sign-in page with "Forgot password" to set their own password.` });
+      } catch (error) {
+        setNotice({ type: 'error', text: `Could not create the mentor account: ${error.message}` });
+      }
+      return;
+    }
     setUsers((prev) => [...prev, mentor]);
     setManualMentor({ fullName: '', email: '', department: '', phone: '', capacity: '8', startTime: '09:00', endTime: '17:00', days: 'Monday, Tuesday, Wednesday, Thursday, Friday' });
     setNotice({ type: 'success', text: 'Mentor profile added by admin. They can complete login credentials through the account activation flow when backend support is enabled.' });
@@ -2227,12 +2348,30 @@ const handleAuthSubmit = async (e) => {
     }
   };
 
-  const saveProfile = () => {
+  // Save the signed-in user's own profile to MongoDB and mirror the result locally.
+  // Returns false (after showing the error) when the server rejects the change.
+  const saveMyProfile = async (patch) => {
+    let next = patch;
+    if (localStorage.getItem(TOKEN_KEY)) {
+      try {
+        const result = await apiRequest('/auth/me', { method: 'PATCH', body: JSON.stringify(patch) });
+        if (result.user) next = { ...patch, ...fromApiUser(result.user) };
+      } catch (error) {
+        setNotice({ type: 'error', text: `Could not save your profile: ${error.message}` });
+        return false;
+      }
+    }
+    const key = String(u.email || '').trim().toLowerCase();
+    setUsers((prev) => prev.map((x) => (String(x.email || '').trim().toLowerCase() === key ? { ...x, ...next } : x)));
+    return true;
+  };
+
+  const saveProfile = async () => {
     if (editGpa && (isNaN(editGpa) || Number(editGpa) < 0 || Number(editGpa) > 4)) {
       setNotice({ type: 'error', text: 'GPA must be a number between 0 and 4.' });
       return;
     }
-    setUsers((prev) => prev.map((x) => (x.email === u.email ? { ...x, semester: editSem.trim(), gpa: editGpa.trim() } : x)));
+    if (!(await saveMyProfile({ semester: editSem.trim(), gpa: editGpa.trim() }))) return;
     setEditing(false);
     setNotice({ type: 'success', text: 'Profile updated.' });
   };
@@ -2302,22 +2441,28 @@ const handleAuthSubmit = async (e) => {
     } catch { setNotice({ type: 'error', text: 'Could not read that image.' }); }
   };
 
-  const saveSettings = (e) => {
+  const saveSettings = async (e) => {
     e.preventDefault();
     if (!/^[A-Za-z][A-Za-z\s.'-]*$/.test(stName.trim())) { setNotice({ type: 'error', text: 'Full name can contain letters, spaces, apostrophes, dots and hyphens only.' }); return; }
     if (!stDept.trim()) { setNotice({ type: 'error', text: 'Department cannot be empty.' }); return; }
-    setUsers((prev) => prev.map((x) => (String(x.email || '').trim().toLowerCase() === String(u.email || '').trim().toLowerCase() ? { ...x, fullName: stName.trim(), department: stDept.trim(), rollNo: stRoll.trim(), semester: stSem, phone: stPhone.trim(), avatar: stPic } : x)));
+    if (!(await saveMyProfile({ fullName: stName.trim(), department: stDept.trim(), rollNo: stRoll.trim(), semester: stSem, phone: stPhone.trim(), avatar: stPic || '' }))) return;
     setSessions((prev) => prev.map((x) => (x.menteeEmail === u.email ? { ...x, menteeName: stName.trim() } : x)));
     setNotice({ type: 'success', text: 'Profile updated.' });
   };
 
-  const changePassword = (e) => {
+  const changePassword = async (e) => {
     e.preventDefault();
     if (!curPass || !newPass || !newPass2) { setNotice({ type: 'error', text: 'Complete all password fields first.' }); return; }
     if (!/^(?=[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(newPass)) { setNotice({ type: 'error', text: 'Password must be at least 8 characters, start with an uppercase letter, and include a number and special character.' }); return; }
     if (newPass !== newPass2) { setNotice({ type: 'error', text: 'New passwords do not match.' }); return; }
-    // Password updates must be verified and hashed by the backend. Never write a new password into localStorage.
-    setNotice({ type: 'error', text: 'Secure password updating is not connected yet. It must be added to the backend before this account password can be changed.' });
+    // The backend verifies the current password and hashes the new one. Never store passwords locally.
+    try {
+      const result = await apiRequest('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }) });
+      setCurPass(''); setNewPass(''); setNewPass2('');
+      setNotice({ type: 'success', text: result.message || 'Password changed successfully.' });
+    } catch (error) {
+      setNotice({ type: 'error', text: error.message || 'Could not change your password.' });
+    }
   };
 
   const slotTaken = (date, time) => sessions.find((s) => s.mentorEmail === (activeMentor && activeMentor.email) && s.date === date && s.time === time && (s.status === 'pending' || s.status === 'confirmed'));
@@ -2435,8 +2580,17 @@ const handleAuthSubmit = async (e) => {
     }
   };
 
-  const deleteUser = (target) => {
-    if (!window.confirm(`Delete ${target.fullName}? Their goals and linked sessions will be removed too.`)) return;
+  // Callers confirm with the admin before invoking this.
+  const deleteUser = async (target) => {
+    const targetId = String(target.id || target._id || '');
+    if (/^[a-f0-9]{24}$/i.test(targetId) && localStorage.getItem(TOKEN_KEY)) {
+      try {
+        await apiRequest(`/admin/users/${targetId}`, { method: 'DELETE' });
+      } catch (error) {
+        setNotice({ type: 'error', text: `Could not delete the account: ${error.message}` });
+        return;
+      }
+    }
     const targetEmail = String(target.email || '').trim().toLowerCase();
     const sameEmail = (value) => String(value || '').trim().toLowerCase() === targetEmail;
     setUsers((prev) => prev.filter((x) => x.id !== target.id && !sameEmail(x.email)).map((x) => (sameEmail(x.mentorEmail) ? { ...x, mentorEmail: '' } : x)));
@@ -2447,7 +2601,7 @@ const handleAuthSubmit = async (e) => {
     const participation = (Array.isArray(communityParticipation) ? communityParticipation : []).filter((record) => !sameEmail(record.studentEmail || record.email));
     setCommunityParticipation(participation);
     write('murabbi_community_participation', participation);
-    setNotice({ type: 'success', text: 'User and linked local records deleted.' });
+    setNotice({ type: 'success', text: 'User and linked records deleted.' });
   };
 
   const exportCsv = () => {
@@ -2513,10 +2667,39 @@ const reviewGoal = async (id, text) => {
   });
 };
 
-  const updateCounseling = (id, patch, errText) => {
+  const updateCounseling = async (id, patch, errText) => {
     if (!patch) { setNotice({ type: 'error', text: errText }); return; }
-    setCounselingRequests((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    let saved = patch;
+    if (/^[a-f0-9]{24}$/i.test(String(id)) && localStorage.getItem(TOKEN_KEY)) {
+      try {
+        const result = await apiRequest(`/counseling/${id}`, { method: 'PATCH', body: JSON.stringify({ status: patch.status, response: patch.response, scheduledFor: patch.scheduledFor }) });
+        if (result.request) saved = fromApiCounseling(result.request);
+      } catch (error) {
+        setNotice({ type: 'error', text: `Could not update the counseling request: ${error.message}` });
+        return;
+      }
+    }
+    setCounselingRequests((prev) => prev.map((r) => (r.id === id ? { ...r, ...saved } : r)));
     setNotice({ type: 'success', text: `Counseling request marked ${patch.status.toLowerCase()}.` });
+  };
+  const submitCounselingRequest = async (e) => {
+    e.preventDefault();
+    const topic = counselingTopic.trim();
+    if (topic.length < 3) { setNotice({ type: 'error', text: 'Please describe the topic in at least 3 characters.' }); return; }
+    let request = { id: crypto.randomUUID(), studentEmail: u.email, topic, preference: counselingPreference, urgency: counselingUrgency, status: 'Pending', createdAt: new Date().toISOString() };
+    if (localStorage.getItem(TOKEN_KEY)) {
+      try {
+        const result = await apiRequest('/counseling', { method: 'POST', body: JSON.stringify({ topic, preference: counselingPreference, urgency: counselingUrgency }) });
+        request = fromApiCounseling(result.request);
+      } catch (error) {
+        setNotice({ type: 'error', text: `Could not submit the request: ${error.message}` });
+        return;
+      }
+    }
+    setCounselingRequests((prev) => [request, ...prev]);
+    setCounselingTopic('');
+    setCounselingUrgency('Normal');
+    setNotice({ type: 'success', text: 'Counseling request submitted. Your mentor has been notified.' });
   };
   const autoAssignMentors = async (pairs) => {
     if (!pairs.length) { setNotice({ type: 'error', text: 'No mentor has free capacity for the unassigned students.' }); return; }
@@ -2617,12 +2800,31 @@ const reviewGoal = async (id, text) => {
     }
     return true;
   };
-  const adminPatchUser = (email, patch, text) => {
-    if (!applyAdminUserPatch(email, patch)) return;
+  // Send an admin edit to MongoDB first, then mirror it locally.
+  const syncAdminUserPatch = async (email, patch) => {
+    const key = String(email || '').trim().toLowerCase();
+    const target = users.find((user) => String(user.email || '').trim().toLowerCase() === key);
+    if (!target || !/^[a-f0-9]{24}$/i.test(String(target.id || target._id || '')) || !localStorage.getItem(TOKEN_KEY)) return patch;
+    const body = { ...patch };
+    if (Object.prototype.hasOwnProperty.call(body, 'suspended')) {
+      body.isActive = !body.suspended;
+      delete body.suspended;
+    }
+    const result = await apiRequest(`/admin/users/${target.id || target._id}`, { method: 'PATCH', body: JSON.stringify(body) });
+    return result.user ? { ...patch, ...fromApiUser(result.user, { mentorEmail: target.mentorEmail }) } : patch;
+  };
+  const adminPatchUser = async (email, patch, text) => {
+    let saved;
+    try { saved = await syncAdminUserPatch(email, patch); }
+    catch (error) { setNotice({ type: 'error', text: `Could not update the account: ${error.message}` }); return; }
+    if (!applyAdminUserPatch(email, saved)) return;
     if (text) setNotice({ type: 'success', text });
   };
-  const adminSaveUser = (email, patch) => {
-    if (!applyAdminUserPatch(email, patch)) return;
+  const adminSaveUser = async (email, patch) => {
+    let saved;
+    try { saved = await syncAdminUserPatch(email, patch); }
+    catch (error) { setNotice({ type: 'error', text: `Could not update the account: ${error.message}` }); return; }
+    if (!applyAdminUserPatch(email, saved)) return;
     setEditUserEmail(null);
     setNotice({ type: 'success', text: 'User details updated.' });
   };
@@ -2753,8 +2955,12 @@ const reviewGoal = async (id, text) => {
   };
   const updateParticipation = (id, patch) => { const next = (Array.isArray(communityParticipation) ? communityParticipation : []).map((r) => (r.id === id ? { ...r, ...patch } : r)); setCommunityParticipation(next); write('murabbi_community_participation', next); };
   const deleteParticipation = (id) => { const next = (Array.isArray(communityParticipation) ? communityParticipation : []).filter((r) => r.id !== id); setCommunityParticipation(next); write('murabbi_community_participation', next); setNotice({ type: 'success', text: 'Participation record removed.' }); };
-  const deleteMyAccount = () => {
+  const deleteMyAccount = async () => {
     if (!window.confirm('Delete your profile permanently? Your goals, sessions, counseling requests and community records will be removed. This cannot be undone.')) return;
+    if (localStorage.getItem(TOKEN_KEY)) {
+      try { await apiRequest('/auth/me', { method: 'DELETE' }); }
+      catch (error) { setNotice({ type: 'error', text: `Could not delete your account: ${error.message}` }); return; }
+    }
     const em = String(u.email || '').trim().toLowerCase();
     const sameEmail = (value) => String(value || '').trim().toLowerCase() === em;
     setGoals((p) => p.filter((g) => !sameEmail(g.ownerEmail)));
@@ -3140,14 +3346,15 @@ const reviewGoal = async (id, text) => {
 
           {role === 'mentee' && tab === 'counseling' && <section className="mx-counseling-page" style={{background:'#fff',borderRadius:18,padding:24,maxWidth:850,border:'1px solid #dbe7e1'}}>
             <h2 style={{marginTop:0}}>Counseling Requests</h2>
-            <p style={{color:'#64766D'}}>Prototype workflow only. Do not enter sensitive personal or medical details: requests are stored in this browser, not a secure counseling service.</p>
-            <form onSubmit={e=>{e.preventDefault();if(!counselingTopic.trim())return;setCounselingRequests(prev=>[{id:crypto.randomUUID(),studentEmail:u.email,topic:counselingTopic.trim(),preference:counselingPreference,status:'Pending',createdAt:new Date().toISOString()},...prev]);setCounselingTopic('');setNotice({type:'success',text:'Counseling request submitted. Your mentor and the administrator can now see it.'});}} style={{display:'grid',gap:12}}>
+            <p style={{color:'#64766D'}}>Ask your mentor for a private conversation. Only you, your mentor and the administrator can see a request. Keep the topic general and share details in person. If you are in danger right now, contact local emergency services.</p>
+            <form onSubmit={submitCounselingRequest} style={{display:'grid',gap:12}}>
               <label>General topic (avoid confidential details)<input required maxLength={100} value={counselingTopic} onChange={e=>setCounselingTopic(e.target.value)} style={inputStyle} placeholder="e.g. Request an appointment" /></label>
               <label>Preferred format<select style={inputStyle} value={counselingPreference} onChange={e=>setCounselingPreference(e.target.value)}><option>In person</option><option>Online</option><option>Phone</option></select></label>
-              <button type="submit" style={btnPrimary}>Create demo request</button>
+              <label>How soon do you need to talk?<select style={inputStyle} value={counselingUrgency} onChange={e=>setCounselingUrgency(e.target.value)}><option value="Normal">Normal</option><option value="Soon">Within a few days</option><option value="Urgent">Urgent</option></select></label>
+              <button type="submit" style={btnPrimary}>Submit request</button>
             </form>
             <h3>My request history</h3>
-            {counselingRequests.filter(x=>x.studentEmail===u.email).map(x=><div key={x.id} style={{padding:12,borderTop:'1px solid #dbe7e1',display:'flex',justifyContent:'space-between',gap:12}}><div><b>{x.topic}</b><p style={{color:'#64766D',margin:'5px 0'}}>{x.preference} · {new Date(x.createdAt).toLocaleDateString()} · {x.status}{x.scheduledFor ? ` · scheduled ${x.scheduledFor}` : ''}</p>{x.response && <p style={{color:'#36554B',margin:'0 0 5px',fontSize:13}}>Counselor reply: {x.response}</p>}</div>{x.status==='Pending'&&<button type="button" onClick={()=>setCounselingRequests(prev=>prev.map(r=>r.id===x.id?{...r,status:'Cancelled'}:r))}>Cancel</button>}</div>)}
+            {counselingRequests.filter(x=>x.studentEmail===u.email).map(x=><div key={x.id} style={{padding:12,borderTop:'1px solid #dbe7e1',display:'flex',justifyContent:'space-between',gap:12}}><div><b>{x.topic}</b><p style={{color:'#64766D',margin:'5px 0'}}>{x.preference} · {new Date(x.createdAt).toLocaleDateString()} · {x.status}{x.scheduledFor ? ` · scheduled ${x.scheduledFor}` : ''}</p>{x.response && <p style={{color:'#36554B',margin:'0 0 5px',fontSize:13}}>Counselor reply: {x.response}</p>}</div>{x.status==='Pending'&&<button type="button" onClick={()=>updateCounseling(x.id,{status:'Cancelled'})}>Cancel</button>}</div>)}
             {!counselingRequests.some(x=>x.studentEmail===u.email)&&<p>No requests yet.</p>}
           </section>}
           {/* ================= MENTOR ================= */}
@@ -3351,7 +3558,7 @@ const reviewGoal = async (id, text) => {
               <div className="admin-users-bottom-heading admin-emerald-banner admin-user-bottom-heading"><div><span className="admin-emerald-eyebrow">DIRECTORY ACCOUNTS</span><h2 style={{color:'#ffffff'}}>Users <span style={{display:'inline-flex',verticalAlign:'middle',alignItems:'center',justifyContent:'center',minWidth:'34px',height:'28px',padding:'0 9px',marginLeft:'7px',borderRadius:'999px',background:'#eab308',color:'#173b2b',fontSize:'13px',fontWeight:900}}>{filteredAdminUsers.length}</span></h2><p style={{color:'#e2ece6'}}>Click a card to open the full profile.</p></div></div>
               {filteredAdminUsers.some(x=>x.role==='mentee')&&<div className="admin-user-student-list"><StudentGrid students={filteredAdminUsers.filter(x=>x.role==='mentee')} statsOf={statsOf} riskOf={riskOf} RISK_COLORS={RISK_COLORS} onOpen={setDetailUserEmail} onAvatar={(em,img)=>adminPatchUser(em,{avatar:img},'Profile photo updated.')} /></div>}
               {(filteredAdminUsers.some(x=>x.role!=='mentee')||filteredAdminUsers.length===0)&&<div style={{...cardStyle,padding:0,overflowX:'auto'}}><table style={{width:'100%',minWidth:'760px',borderCollapse:'collapse',fontSize:'13px',textAlign:'left'}}><thead><tr style={{background:'#f6faf7',borderBottom:'1px solid #dbe7e1',color:'#64766D'}}>{['User','Role','Department','Contact','Account','Action'].map(x=><th key={x} style={{padding:'15px 16px',fontWeight:700}}>{x}</th>)}</tr></thead><tbody>
-                {filteredAdminUsers.filter(x=>x.role!=='mentee').map(x=><tr key={x.id||x.email} style={{borderBottom:'1px solid #eef4f0'}}><td style={{padding:'15px 16px'}}><div style={{display:'flex',alignItems:'center',gap:'10px'}}><Avatar src={x.avatar} name={x.fullName} size={38}/><div><b style={{color:'#0a2a33'}}>{x.fullName}</b><div style={{fontSize:'11px',color:'#64766D',marginTop:'3px'}}>{x.email}</div></div></div></td><td style={{padding:'15px 16px'}}><span style={badge('#08594d','rgba(13,136,115,.12)')}>{{ mentee: 'Student', mentor: 'Mentor', admin: 'Admin', coordinator: 'Coordinator' }[x.role] || 'Unknown role'}</span></td><td style={{padding:'15px 16px',color:'#52665F'}}>{x.department||'Not set'}</td><td style={{padding:'15px 16px',color:'#52665F'}}>{x.phone||'—'}</td><td style={{padding:'15px 16px'}}><span style={badge(x.manuallyAdded?'#0369a1':'#047857',x.manuallyAdded?'#e0f2fe':'#d1fae5')}>{x.manuallyAdded?'Admin-added':'Registered'}</span>{x.suspended&&<div style={{fontSize:'11px',color:'#dc2626',marginTop:'4px'}}>Suspended</div>}</td><td style={{padding:'15px 16px'}}>{x.email!==u.email?<div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}><button style={btnSmall('#0b6b5c')} onClick={()=>setEditUserEmail(x.email)}><Pencil size={13}/> Edit</button><button style={btnSmall(x.suspended?'#059669':'#d97706')} onClick={()=>{setUsers(prev=>prev.map(y=>y.email===x.email?{...y,suspended:!y.suspended}:y));setNotice({type:'success',text:x.suspended?'Account access restored.':'Account marked suspended in this demo.'})}}>{x.suspended?'Restore':'Suspend'}</button><button style={btnSmall('#dc2626')} onClick={()=>{if(window.confirm(`Delete ${x.fullName}'s account?`))deleteUser(x)}}><Trash2 size={13}/> Delete</button></div>:<span style={{fontSize:'11px',color:'#819088'}}>Current account</span>}</td></tr>)}
+                {filteredAdminUsers.filter(x=>x.role!=='mentee').map(x=><tr key={x.id||x.email} style={{borderBottom:'1px solid #eef4f0'}}><td style={{padding:'15px 16px'}}><div style={{display:'flex',alignItems:'center',gap:'10px'}}><Avatar src={x.avatar} name={x.fullName} size={38}/><div><b style={{color:'#0a2a33'}}>{x.fullName}</b><div style={{fontSize:'11px',color:'#64766D',marginTop:'3px'}}>{x.email}</div></div></div></td><td style={{padding:'15px 16px'}}><span style={badge('#08594d','rgba(13,136,115,.12)')}>{{ mentee: 'Student', mentor: 'Mentor', admin: 'Admin', coordinator: 'Coordinator' }[x.role] || 'Unknown role'}</span></td><td style={{padding:'15px 16px',color:'#52665F'}}>{x.department||'Not set'}</td><td style={{padding:'15px 16px',color:'#52665F'}}>{x.phone||'—'}</td><td style={{padding:'15px 16px'}}><span style={badge(x.manuallyAdded?'#0369a1':'#047857',x.manuallyAdded?'#e0f2fe':'#d1fae5')}>{x.manuallyAdded?'Admin-added':'Registered'}</span>{x.suspended&&<div style={{fontSize:'11px',color:'#dc2626',marginTop:'4px'}}>Suspended</div>}</td><td style={{padding:'15px 16px'}}>{x.email!==u.email?<div style={{display:'flex',gap:'6px',flexWrap:'wrap'}}><button style={btnSmall('#0b6b5c')} onClick={()=>setEditUserEmail(x.email)}><Pencil size={13}/> Edit</button><button style={btnSmall(x.suspended?'#059669':'#d97706')} onClick={()=>adminPatchUser(x.email,{suspended:!x.suspended},x.suspended?'Account access restored.':'Account suspended. The user can no longer sign in.')}>{x.suspended?'Restore':'Suspend'}</button><button style={btnSmall('#dc2626')} onClick={()=>{if(window.confirm(`Delete ${x.fullName}'s account?`))deleteUser(x)}}><Trash2 size={13}/> Delete</button></div>:<span style={{fontSize:'11px',color:'#819088'}}>Current account</span>}</td></tr>)}
                 {filteredAdminUsers.length===0&&<tr><td colSpan="6" style={{padding:'30px',textAlign:'center',color:'#64766D'}}>No users match these filters.</td></tr>}
                 </tbody></table></div>}
             </div>
@@ -3563,7 +3770,7 @@ const reviewGoal = async (id, text) => {
                   <h2 style={{ color: '#ffffff' }}>Mentor profile &amp; contact details</h2>
                   <p>Keep your professional profile updated so assigned students can reach you through the channels you choose to share.</p>
                 </header>
-                <form className="mpa-form" onSubmit={(e) => { e.preventDefault(); setUsers(prev => prev.map(x => x.email === u.email ? { ...x, department: stDept.trim(), phone: stPhone.trim(), linkedin: mentorProfile.linkedin.trim(), github: mentorProfile.github.trim(), website: mentorProfile.website.trim(), officeHours: mentorProfile.officeHours.trim(), availability: { startTime: mentorProfile.startTime, endTime: mentorProfile.endTime, days: mentorProfile.days.split(',').map(d => d.trim()).filter(Boolean) }, bio: mentorProfile.bio.trim(), categories: mentorProfile.categories || [] } : x)); setNotice({ type: 'success', text: 'Mentor profile and availability saved.' }); }}>
+                <form className="mpa-form" onSubmit={async (e) => { e.preventDefault(); const ok = await saveMyProfile({ department: stDept.trim(), phone: stPhone.trim(), linkedin: mentorProfile.linkedin.trim(), github: mentorProfile.github.trim(), website: mentorProfile.website.trim(), officeHours: mentorProfile.officeHours.trim(), availability: { startTime: mentorProfile.startTime, endTime: mentorProfile.endTime, days: mentorProfile.days.split(',').map(d => d.trim()).filter(Boolean) }, bio: mentorProfile.bio.trim(), categories: mentorProfile.categories || [] }); if (ok) setNotice({ type: 'success', text: 'Mentor profile and availability saved.' }); }}>
                   <label className="mpa-field">Department / specialization<input value={stDept} onChange={e => setStDept(e.target.value)} placeholder="Computer Science, Counselling..." /></label>
                   <label className="mpa-field">Contact number<input value={stPhone} onChange={e => setStPhone(e.target.value)} placeholder="+92..." /></label>
                   <div className="mpa-field"><span>Mentoring categories (students filter by these)</span><div className="mpa-categories"><CategoryPicker value={mentorProfile.categories || []} onChange={(v) => setMentorProfile({ ...mentorProfile, categories: v })} /></div></div>
@@ -3642,7 +3849,7 @@ const reviewGoal = async (id, text) => {
             return <StudentDetailModal key={du.email} user={du} stats={dst} risk={riskOf(dst)} RISK_COLORS={RISK_COLORS} sessions={sessions} mentorNameOf={mentorNameOf}
               onSave={(em, patch) => adminPatchUser(em, patch)} onClose={() => setDetailUserEmail(null)}
               onEdit={() => { setDetailUserEmail(null); setEditUserEmail(du.email); }}
-              onToggleSuspend={() => { adminPatchUser(du.email, { suspended: !du.suspended }, du.suspended ? 'Account access restored.' : 'Account marked suspended in this demo.'); }}
+              onToggleSuspend={() => { adminPatchUser(du.email, { suspended: !du.suspended }, du.suspended ? 'Account access restored.' : 'Account suspended. The user can no longer sign in.'); }}
               onDelete={() => { if (window.confirm(`Delete ${du.fullName}'s account?`)) { setDetailUserEmail(null); deleteUser(du); } }} />;
           })()}
           {editUserEmail && users.find((x) => x.email === editUserEmail) && <EditUserModal user={users.find((x) => x.email === editUserEmail)} onSave={adminSaveUser} onClose={() => setEditUserEmail(null)} cardStyle={cardStyle} cardTitleStyle={cardTitleStyle} inputStyle={inputStyle} btnPrimary={btnPrimary} btnGhost={btnGhost} labelStyle={labelStyle} SEMESTERS={SEMESTERS} MENTOR_CATEGORIES={MENTOR_CATEGORIES} CategoryPicker={CategoryPicker} />}
@@ -4561,7 +4768,7 @@ function CounselingBoard({ requests, users, allowed, onUpdate, title, sub }) {
   const [q, setQ] = useState('');
   const [st, setSt] = useState('all');
   const [drafts, setDrafts] = useState({});
-  const nameOf = (em) => (users.find((x) => x.email === em) || {}).fullName || em;
+  const nameOf = (em) => (users.find((x) => x.email === em) || {}).fullName || (requests.find((r) => r.studentEmail === em) || {}).studentName || em;
   const list = requests.filter((r) => (!allowed || allowed.includes(r.studentEmail)) && (st === 'all' || r.status === st) && (`${nameOf(r.studentEmail)} ${r.topic} ${r.studentEmail || ''}`).toLowerCase().includes(q.toLowerCase()));
   const dr = (id) => drafts[id] || { note: '', date: '', time: '' };
   const setDr = (id, patch) => setDrafts((p) => ({ ...p, [id]: { ...dr(id), ...patch } }));
