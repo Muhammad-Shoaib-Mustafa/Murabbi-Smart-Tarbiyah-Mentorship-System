@@ -1,6 +1,7 @@
 
 const User = require("../models/User");
 const mongoose = require("mongoose");
+const { passwordProblem, POLICY_MESSAGE } = require("../services/passwordPolicy");
 
 // ========================================
 // ADMIN DASHBOARD STATISTICS
@@ -665,10 +666,10 @@ const createAdminUser = async (req, res) => {
       });
     }
 
-    if (password.length < 8) {
+    if (passwordProblem(password)) {
       return res.status(400).json({
         success: false,
-        message: "Password must contain at least 8 characters."
+        message: POLICY_MESSAGE
       });
     }
 

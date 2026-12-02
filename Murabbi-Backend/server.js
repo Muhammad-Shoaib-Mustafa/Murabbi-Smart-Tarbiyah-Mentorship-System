@@ -1,16 +1,37 @@
-
 require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const mongoose = require("mongoose");
 const http = require("http");
-const jwt = require("jsonwebtoken");
 const { Server } = require("socket.io");
 
+const logger = require("./utils/logger");
+const { checkEnv } = require("./config/env");
 const connectDB = require("./config/db");
-const User = require("./models/User");
 const { setIO } = require("./services/realtime");
+const { userFromToken } = require("./services/tokens");
+const {
+  allowedOrigins,
+  corsOptions,
+  rejectOperatorInjection,
+  requestLogger,
+  apiLimiter,
+} = require("./middleware/security");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
+
+// ========================================
+// CONFIGURATION CHECK
+// ========================================
+
+const { errors: configErrors, warnings: configWarnings } = checkEnv();
+configWarnings.forEach((warning) => logger.warn(`config: ${warning}`));
+if (configErrors.length) {
+  configErrors.forEach((error) => logger.error(`config: ${error}`));
+  logger.error("Fix the configuration above and start the server again.");
+  process.exit(1);
+}
 
 const aiRoutes = require("./routes/airoutes");
 const authRoutes = require("./routes/authRoutes");
@@ -24,113 +45,83 @@ const startGoalReminderJob = require("./jobs/goalReminderJob");
 const { startInactivityJob } = require("./jobs/inactivityJob");
 const { startSessionReminderJob } = require("./jobs/sessionReminderJob");
 
+const isProduction = process.env.NODE_ENV === "production";
 const app = express();
 const server = http.createServer(app);
 
-// ========================================
-// SOCKET.IO CONFIGURATION
-// ========================================
+// Behind a reverse proxy (nginx, a load balancer, a PaaS) set TRUST_PROXY to
+// the number of proxies so rate limits see the real client IP.
+if (process.env.TRUST_PROXY) {
+  const hops = Number(process.env.TRUST_PROXY);
+  app.set("trust proxy", Number.isFinite(hops) ? hops : process.env.TRUST_PROXY);
+}
+app.disable("x-powered-by");
 
-// FRONTEND_URL may hold a comma-separated list of allowed origins.
-const allowedOrigins = (
-  process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174"
-)
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+// ========================================
+// SOCKET.IO (real-time notifications)
+// ========================================
 
 const io = new Server(server, {
   cors: {
-    origin: allowedOrigins,
-    methods: ["GET", "POST", "PATCH"],
-    credentials: true
-  }
+    origin: allowedOrigins(),
+    methods: ["GET", "POST"],
+  },
 });
 
-// Authenticate socket connections using JWT
+// Authenticate socket connections with the same rules as the REST API.
 io.use(async (socket, next) => {
   try {
     const token =
       socket.handshake.auth?.token ||
-      socket.handshake.headers?.authorization?.replace(/^Bearer\s+/i, "");
-
-    if (!token) {
-      return next(new Error("Authentication required."));
-    }
-
-    if (!process.env.JWT_SECRET) {
-      return next(new Error("Authentication configuration error."));
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    const user = await User.findById(decoded.id).select(
-      "_id fullName email role isActive"
-    );
-
-    if (!user) {
-      return next(new Error("User account not found."));
-    }
-
-    if (!user.isActive) {
-      return next(new Error("User account is deactivated."));
-    }
-
-    socket.data.user = {
-      id: user._id.toString(),
-      role: user.role
-    };
-
+      String(socket.handshake.headers?.authorization || "").replace(/^Bearer\s+/i, "");
+    const user = await userFromToken(token);
+    socket.data.user = { id: user._id.toString(), role: user.role };
     next();
-
   } catch (error) {
-    console.error("Socket authentication error:", error.message);
-    next(new Error("Invalid or expired authentication token."));
+    next(new Error(error.message || "Invalid or expired authentication token."));
   }
 });
 
-// Join each authenticated user to their private room
 io.on("connection", (socket) => {
   const userId = socket.data.user.id;
-
   socket.join(`user:${userId}`);
-
-  console.log(
-    `Notification socket connected: ${userId} (${socket.data.user.role})`
-  );
-
-  socket.on("disconnect", (reason) => {
-    console.log(
-      `Notification socket disconnected: ${userId} (${reason})`
-    );
-  });
+  logger.debug("socket connected", { userId, role: socket.data.user.role });
+  socket.on("disconnect", (reason) => logger.debug("socket disconnected", { userId, reason }));
 });
 
-// Make Socket.IO available to notification controller
 setIO(io);
 
 // ========================================
 // MIDDLEWARE
 // ========================================
 
-app.use(cors());
+app.use(requestLogger);
+app.use(
+  helmet({
+    // The API only returns JSON, so a strict policy is safe here.
+    contentSecurityPolicy: { directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] } },
+    crossOriginResourcePolicy: { policy: "same-site" },
+    hsts: isProduction ? { maxAge: 15552000, includeSubDomains: true } : false,
+  })
+);
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({ extended: false, limit: "100kb" }));
+app.use(rejectOperatorInjection);
+app.use("/api", apiLimiter);
 
 // ========================================
 // HEALTH CHECK
 // ========================================
 
 app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    success: true,
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({
+    success: connected,
     service: "Muraabi AI Smart Tarbiyah Mentor System",
-    database:
-      mongoose.connection.readyState === 1
-        ? "connected"
-        : "disconnected",
+    database: connected ? "connected" : "disconnected",
     socketIO: io.engine ? "enabled" : "disabled",
-    message: "Backend is running successfully"
+    message: connected ? "Backend is running successfully" : "Database is not connected",
   });
 });
 
@@ -155,32 +146,11 @@ app.use("/api/risk-alerts", require("./routes/riskRoutes"));
 app.use("/api/settings", require("./routes/settingsRoutes"));
 app.use("/api/analytics", require("./routes/analyticsRoutes"));
 
-// ========================================
-// 404 HANDLER
-// ========================================
-
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "API route not found"
-  });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 // ========================================
-// ERROR HANDLER
-// ========================================
-
-app.use((error, req, res, next) => {
-  console.error("Server Error:", error);
-
-  res.status(500).json({
-    success: false,
-    message: error.message || "Internal Server Error"
-  });
-});
-
-// ========================================
-// START BACKEND
+// START AND STOP
 // ========================================
 
 const startServer = async () => {
@@ -191,36 +161,42 @@ const startServer = async () => {
     startInactivityJob();
     startSessionReminderJob();
 
-    const PORT = process.env.PORT || 5000;
+    const PORT = Number(process.env.PORT || 5000);
 
     server.listen(PORT, () => {
+      if (isProduction) {
+        logger.info("server started", { port: PORT, origins: allowedOrigins() });
+        return;
+      }
       console.log("================================");
       console.log("MURAABI BACKEND STARTED");
       console.log(`Server: http://localhost:${PORT}`);
       console.log(`Health: http://localhost:${PORT}/api/health`);
-      console.log("Socket.IO: Enabled");
-      console.log("Authentication: /api/auth");
-      console.log("Admin Routes: /api/admin");
-      console.log("Mentor Routes: /api/mentor");
-      console.log("Session Routes: /api/sessions");
-      console.log("AI Routes: /api/ai");
-      console.log("Goals Routes: /api/goals");
-      console.log("Notification Routes: /api/notifications");
-      console.log("Community Routes: /api/community");
-      console.log("Events / Volunteers / Participation: /api/events, /api/volunteers, /api/participation");
-      console.log("Recordings: /api/recordings");
-      console.log("Counseling: /api/counseling");
-      console.log("Risk Alerts: /api/risk-alerts");
-      console.log("Settings: /api/settings, Analytics: /api/analytics");
-      console.log("Goal Reminder Scheduler: Started");
-      console.log("MongoDB: Connected");
+      console.log(`Allowed origins: ${allowedOrigins().join(", ")}`);
       console.log("================================");
     });
-
   } catch (error) {
-    console.error("Backend startup failed:", error.message);
+    logger.error("Backend startup failed", { error });
     process.exit(1);
   }
 };
+
+// Finish in-flight requests and close the database on shutdown signals.
+let shuttingDown = false;
+const shutdown = (signal) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info("shutting down", { signal });
+  io.close();
+  server.close(async () => {
+    await mongoose.connection.close().catch(() => {});
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10000).unref();
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("unhandledRejection", (reason) => logger.error("unhandled promise rejection", { error: reason }));
 
 startServer();

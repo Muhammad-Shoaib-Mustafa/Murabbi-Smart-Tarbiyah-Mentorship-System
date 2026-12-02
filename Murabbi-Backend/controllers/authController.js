@@ -1,26 +1,18 @@
 
 const User = require("../models/User");
-const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const {
   sendVerificationEmail,
   sendPasswordResetEmail
 } = require("../services/notificationDelivery");
+const { passwordProblem, POLICY_MESSAGE } = require("../services/passwordPolicy");
+const { signToken } = require("../services/tokens");
 
 // ==========================================
-// TOKEN GENERATION
+// TOKEN GENERATION (HS256, lifetime from JWT_EXPIRES_IN)
 // ==========================================
 
-const generateToken = (user) => {
-  return jwt.sign(
-    {
-      id: user._id,
-      role: user.role,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-};
+const generateToken = (user) => signToken(user);
 
 // ==========================================
 // USER RESPONSE FORMAT
@@ -137,7 +129,8 @@ const createConfiguredAdmin = async (email, password, role) => {
     !configuredEmail ||
     !configuredPassword ||
     !safeCompare(email, configuredEmail) ||
-    !safeCompare(password, configuredPassword)
+    !safeCompare(password, configuredPassword) ||
+    passwordProblem(configuredPassword)
   ) {
     return null;
   }
@@ -194,10 +187,10 @@ const signup = async (req, res) => {
       });
     }
 
-    if (String(password).length < 8) {
+    if (passwordProblem(password)) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 8 characters long.",
+        message: POLICY_MESSAGE,
       });
     }
 
@@ -563,17 +556,10 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    const strongPassword =
-      newPassword.length >= 8 &&
-      /^[A-Z]/.test(newPassword) &&
-      /[a-z]/.test(newPassword) &&
-      /\d/.test(newPassword) &&
-      /[^A-Za-z0-9]/.test(newPassword);
-
-    if (!strongPassword) {
+    if (passwordProblem(newPassword)) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 8 characters and include an uppercase first letter, a lowercase letter, a number and a special character."
+        message: POLICY_MESSAGE
       });
     }
 
@@ -900,10 +886,10 @@ const changePassword = async (req, res) => {
       });
     }
 
-    if (String(newPassword).length < 8) {
+    if (passwordProblem(newPassword)) {
       return res.status(400).json({
         success: false,
-        message: "New password must be at least 8 characters.",
+        message: POLICY_MESSAGE,
       });
     }
 
@@ -919,8 +905,11 @@ const changePassword = async (req, res) => {
     user.password = newPassword;
     await user.save();
 
+    // Older tokens stop working after a password change, so the current
+    // device gets a fresh one.
     return res.status(200).json({
       success: true,
+      token: generateToken(user),
       message: "Password changed successfully.",
     });
   } catch (error) {

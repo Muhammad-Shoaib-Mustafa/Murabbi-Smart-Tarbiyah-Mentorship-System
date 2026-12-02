@@ -73,7 +73,7 @@ When a signed-in student sends a message to either AI assistant, the server runs
 
 ## Tests
 
-The backend has end-to-end API tests (19 tests in `tests/`). They need MongoDB running and use separate `murabbi_test` and `murabbi_test_features` databases that are wiped on each run.
+The backend has end-to-end API and security tests (31 tests in `tests/`). They need MongoDB running and use separate `murabbi_test*` databases that are wiped on each run.
 
 ```bash
 cd Murabbi-Backend
@@ -97,6 +97,10 @@ npm test
 | `/api/notifications` | In-app notifications, preferences, push subscriptions, broadcasts |
 | `/api/community`, `/api/events`, `/api/volunteers`, `/api/participation` | Community programs, events, volunteer registrations and participation records |
 | `/api/recordings` | Session recording consent and metadata |
+
+## Production
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the production setup: configuration checks, Docker Compose, HTTPS, MongoDB backups, logging and the security measures in place. Never run `npm run db:seed` on a production database, and remove demo data with `npm run db:remove-demo`.
 
 ## Project documentation
 

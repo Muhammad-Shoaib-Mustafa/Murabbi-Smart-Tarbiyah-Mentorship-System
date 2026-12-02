@@ -57,6 +57,12 @@ async function upsertAccount(account, byKey) {
 }
 
 async function seedDatabase() {
+  // Demo accounts share a known password, so they never belong in production.
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
+    console.error("Refusing to seed demo accounts with NODE_ENV=production. Set ALLOW_DEMO_SEED=true only for a throwaway demo server.");
+    process.exit(1);
+  }
+
   try {
     await mongoose.connect(MONGO_URI);
     console.log("MongoDB connected. Seeding demo data...");

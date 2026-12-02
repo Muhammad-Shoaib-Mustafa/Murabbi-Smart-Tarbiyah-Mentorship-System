@@ -116,3 +116,5 @@ frontend/mentor-code.txt
 frontend/src/Murabbi.code-workspace
 !Murabbi-Backend/database/
 !Murabbi-Backend/database/*.js
+# Filled-in production settings
+deploy/production.env

@@ -145,6 +145,12 @@ passwordResetExpiresAt: {
       endTime: { type: String, default: "17:00" }
     },
 
+    // Set whenever the password changes; older session tokens stop working
+    passwordChangedAt: {
+      type: Date,
+      default: null
+    },
+
     // Last successful sign-in, used for login-frequency risk checks
     lastLoginAt: {
       type: Date,
@@ -177,6 +183,10 @@ userSchema.index({
 userSchema.pre("save", async function () {
   if (!this.isModified("password")) {
     return;
+  }
+
+  if (!this.isNew) {
+    this.passwordChangedAt = new Date();
   }
 
   const salt = await bcrypt.genSalt(12);

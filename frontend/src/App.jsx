@@ -2500,6 +2500,8 @@ const handleAuthSubmit = async (e) => {
     // The backend verifies the current password and hashes the new one. Never store passwords locally.
     try {
       const result = await apiRequest('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }) });
+      // Older tokens stop working after a password change; keep this device signed in.
+      if (result.token) setAuthToken(result.token);
       setCurPass(''); setNewPass(''); setNewPass2('');
       setNotice({ type: 'success', text: result.message || 'Password changed successfully.' });
     } catch (error) {
