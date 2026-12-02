@@ -1,3 +1,6 @@
+const { analyzeSentiment } = require("../services/sentiment");
+const { raiseRiskSignal } = require("../services/riskSignals");
+
 ﻿
 const chatWithAI = async (req, res) => {
   try {
@@ -21,14 +24,41 @@ const chatWithAI = async (req, res) => {
       });
     }
 
-    // 3. Gemini configuration
+    // 3. Sentiment analysis and risk detection. Only the level is stored,
+    // never the message text, so chats stay confidential.
+    const sentiment = analyzeSentiment(message);
+    let riskAlertRaised = false;
+
+    if (
+      req.user?.role === "mentee" &&
+      ["stress", "distress"].includes(sentiment.level)
+    ) {
+      try {
+        const signal = await raiseRiskSignal({
+          studentId: req.user._id,
+          level: sentiment.level,
+          source: "chat",
+          reason:
+            sentiment.level === "distress"
+              ? "Possible crisis language in AI chat"
+              : "Stress indicators in AI chat"
+        });
+        riskAlertRaised = Boolean(signal);
+      } catch (riskError) {
+        console.error("Risk signal error:", riskError.message);
+      }
+    }
+
+    // 4. Gemini configuration
     const apiKey = process.env.GEMINI_API_KEY;
     const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
     if (!apiKey) {
-      return res.status(500).json({
+      return res.status(503).json({
         success: false,
-        message: "Gemini API key is not configured."
+        sentiment: { level: sentiment.level },
+        riskAlertRaised,
+        message: "The AI assistant is not configured on this server yet. Ask the administrator to set GEMINI_API_KEY."
       });
     }
 
@@ -242,7 +272,9 @@ a licensed mental health professional.
     return res.status(200).json({
       success: true,
       reply,
-      agentType: selectedAgent
+      agentType: selectedAgent,
+      sentiment: { level: sentiment.level },
+      riskAlertRaised
     });
 
   } catch (error) {

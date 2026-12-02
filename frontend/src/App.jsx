@@ -36,7 +36,7 @@ import MetricDrilldown from './Pages/admin/MetricDrilldown';
 import Community from './Pages/mentee/Community';
 import MySessionLibrary from './Pages/mentee/MySessionLibrary';
 import { communityService } from './services/communityservice';
-import { recordingService } from './services/recordingservice';
+import { recordingService } from './services/recordingService';
 
 import { TOKEN_KEY, setAuthToken, apiRequest } from './services/api';
 import { connectNotificationSocket } from './services/notificationService';

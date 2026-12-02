@@ -96,17 +96,6 @@ const authorize = (...allowedRoles) => {
         message: "Authentication required."
       });
     }
-console.log("ROLE DEBUG:", {
-  actualRole: req.user.role,
-  allowedRoles: allowedRoles,
-  userId: req.user.id
-});
-console.log("BROADCAST AUTH CHECK:", {
-  actualRole: req.user.role,
-  allowedRoles,
-  userId: req.user.id,
-  email: req.user.email
-});
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
@@ -118,7 +107,35 @@ console.log("BROADCAST AUTH CHECK:", {
   };
 };
 
+// ATTACH USER IF A VALID TOKEN IS PRESENT, BUT NEVER BLOCK THE REQUEST
+const optionalAuth = async (req, res, next) => {
+  try {
+    const header = req.headers.authorization || "";
+    if (!header.startsWith("Bearer ") || !process.env.JWT_SECRET) {
+      return next();
+    }
+
+    const decoded = jwt.verify(header.split(" ")[1], process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (user && user.isActive) {
+      req.user = {
+        id: user._id.toString(),
+        _id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role
+      };
+    }
+  } catch {
+    // Invalid tokens are treated as anonymous requests here.
+  }
+
+  next();
+};
+
 module.exports = {
   protect,
-  authorize
+  authorize,
+  optionalAuth
 };

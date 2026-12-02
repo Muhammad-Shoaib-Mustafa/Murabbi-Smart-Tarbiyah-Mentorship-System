@@ -21,6 +21,7 @@ const goalRoutes = require("./routes/goalRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 
 const startGoalReminderJob = require("./jobs/goalReminderJob");
+const { startInactivityJob } = require("./jobs/inactivityJob");
 
 const app = express();
 const server = http.createServer(app);
@@ -29,9 +30,17 @@ const server = http.createServer(app);
 // SOCKET.IO CONFIGURATION
 // ========================================
 
+// FRONTEND_URL may hold a comma-separated list of allowed origins.
+const allowedOrigins = (
+  process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174"
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.FRONTEND_URL || "http://localhost:5174",
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PATCH"],
     credentials: true
   }
@@ -104,7 +113,7 @@ setIO(io);
 // ========================================
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // ========================================
@@ -136,6 +145,12 @@ app.use("/api/ai", aiRoutes);
 app.use("/api/goals", goalRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/community", require("./routes/communityRoutes"));
+app.use("/api/events", require("./routes/eventRoutes"));
+app.use("/api/volunteers", require("./routes/volunteerRoutes"));
+app.use("/api/participation", require("./routes/participationRoutes"));
+app.use("/api/recordings", require("./routes/recordingRoutes"));
+app.use("/api/counseling", require("./routes/counselingRoutes"));
+app.use("/api/risk-alerts", require("./routes/riskRoutes"));
 
 // ========================================
 // 404 HANDLER
@@ -170,6 +185,7 @@ const startServer = async () => {
     await connectDB();
 
     startGoalReminderJob();
+    startInactivityJob();
 
     const PORT = process.env.PORT || 5000;
 
@@ -187,6 +203,10 @@ const startServer = async () => {
       console.log("Goals Routes: /api/goals");
       console.log("Notification Routes: /api/notifications");
       console.log("Community Routes: /api/community");
+      console.log("Events / Volunteers / Participation: /api/events, /api/volunteers, /api/participation");
+      console.log("Recordings: /api/recordings");
+      console.log("Counseling: /api/counseling");
+      console.log("Risk Alerts: /api/risk-alerts");
       console.log("Goal Reminder Scheduler: Started");
       console.log("MongoDB: Connected");
       console.log("================================");

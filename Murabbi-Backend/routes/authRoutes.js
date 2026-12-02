@@ -8,6 +8,9 @@ const {
   signup,
   login,
   getMe,
+  updateMe,
+  changePassword,
+  deleteMe,
   verifyEmail,
   resendVerification,
   forgotPassword,
@@ -17,6 +20,8 @@ const {
 const {
   protect
 } = require("../middleware/authMiddleware");
+
+const { listMentors } = require("../controllers/adminUserController");
 
 // ==========================================
 // PASSWORD RESET RATE LIMITERS
@@ -76,5 +81,13 @@ router.post(
 
 // Get Current Logged-in User
 router.get("/me", protect, getMe);
+
+// Update / delete the current user's own profile
+router.patch("/me", protect, updateMe);
+router.delete("/me", protect, deleteMe);
+router.post("/change-password", protect, changePassword);
+
+// Directory of active mentors for students browsing mentor profiles
+router.get("/mentors", protect, listMentors);
 
 module.exports = router;

@@ -35,6 +35,12 @@ const {
 
 } = require("../controllers/adminController");
 
+const {
+  listUsers,
+  updateUser,
+  deleteUser
+} = require("../controllers/adminUserController");
+
 
 // ========================================
 // ADMIN DASHBOARD
@@ -74,6 +80,28 @@ router.post(
   protect,
   authorize("admin"),
   createAdminUser
+);
+
+// List, edit and delete any account (students, mentors, admins)
+router.get(
+  "/users",
+  protect,
+  authorize("admin"),
+  listUsers
+);
+
+router.patch(
+  "/users/:id",
+  protect,
+  authorize("admin"),
+  updateUser
+);
+
+router.delete(
+  "/users/:id",
+  protect,
+  authorize("admin"),
+  deleteUser
 );
 
 // Get all students + Search + Pagination
