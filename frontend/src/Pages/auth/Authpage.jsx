@@ -194,7 +194,7 @@ export default function AuthPage(props) {
   const switchRole = (role) => {
     setSelectedRole(role);
     setAuthError('');
-    if (role === 'admin' && authMode !== 'login') {
+    if ((role === 'admin' || role === 'coordinator') && authMode !== 'login') {
       setAuthMode('login');
     }
   };
@@ -315,6 +315,10 @@ export default function AuthPage(props) {
               </div>
             </article>
           </div>
+          <p style={{ textAlign: 'center', marginTop: 18, fontSize: 13 }}>
+            Community coordinator?{' '}
+            <button type="button" onClick={() => onAuthRoleSelect('coordinator', 'login')} style={{ border: 0, background: 'transparent', color: 'inherit', fontWeight: 800, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13 }}>Coordinator sign in</button>
+          </p>
         </div>
       </div>
     );
@@ -552,7 +556,7 @@ export default function AuthPage(props) {
             </button>
           </form>
 
-          {authMode === 'login' && selectedRole !== 'admin' && (
+          {authMode === 'login' && selectedRole !== 'admin' && selectedRole !== 'coordinator' && (
             <p className="ma-note">
               <span onClick={goToForgot}>Forgot password?</span>
             </p>
@@ -563,7 +567,7 @@ export default function AuthPage(props) {
               <span onClick={goToLogin}>Back to sign in</span>
             ) : authMode === 'reset' ? (
               <span onClick={goToForgot}>Back to email entry</span>
-            ) : authMode === 'login' && selectedRole !== 'admin' ? (
+            ) : authMode === 'login' && selectedRole !== 'admin' && selectedRole !== 'coordinator' ? (
               <>
                 New here?{' '}
                 <span onClick={() => {

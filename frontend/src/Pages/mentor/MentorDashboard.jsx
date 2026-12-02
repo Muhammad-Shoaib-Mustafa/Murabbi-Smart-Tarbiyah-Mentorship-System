@@ -852,13 +852,13 @@ function MenteeExplorer({ menteeStats, riskOf, RISK_COLORS, goals, onReview, las
 
 
 
-  const saveReview = async (goal) => {
+  const saveReview = async (goal, decision) => {
 
     const id = String(goal.id || goal._id || '');
 
     const text = String(drafts[id] || '').trim();
 
-    if (!id || !text || savingGoal) return;
+    if (!id || (!text && !decision) || savingGoal) return;
 
     if (typeof onReview !== 'function') {
 
@@ -874,7 +874,7 @@ function MenteeExplorer({ menteeStats, riskOf, RISK_COLORS, goals, onReview, las
 
     try {
 
-      const saved = await onReview(id, text);
+      const saved = await onReview(id, text, decision);
 
       if (saved === false) {
 
@@ -974,6 +974,10 @@ function MenteeExplorer({ menteeStats, riskOf, RISK_COLORS, goals, onReview, las
 
                   {goal.due && <span style={badge('#475569', 'rgba(100,116,139,.15)')}>Due {fmtDate(goal.due)}</span>}
 
+                  {goal.approvalStatus === 'approved' && <span style={badge('#047857', 'rgba(16,185,129,.15)')}>Approved</span>}
+
+                  {goal.approvalStatus === 'rejected' && <span style={badge('#b91c1c', 'rgba(239,68,68,.12)')}>Changes requested</span>}
+
                 </div>
 
                 {goal.mentorReview && <p style={{ margin: '8px 0 0', fontSize: 12, color: '#334155' }}>Your review: {goal.mentorReview}</p>}
@@ -983,6 +987,10 @@ function MenteeExplorer({ menteeStats, riskOf, RISK_COLORS, goals, onReview, las
                   <input style={{ ...inputStyle, padding: '8px 10px', flex: '1 1 220px' }} maxLength={2000} placeholder="Add feedback on this goal…" value={drafts[id] ?? ''} onChange={(event) => setDrafts((prev) => ({ ...prev, [id]: event.target.value }))}/>
 
                   <button type="button" style={btnSmall('#0b6b5c')} disabled={savingGoal === id || !(drafts[id] || '').trim()} onClick={() => saveReview(goal)}>{savingGoal === id ? 'Saving…' : 'Save review'}</button>
+
+                  <button type="button" style={btnSmall('#047857')} disabled={savingGoal === id || goal.approvalStatus === 'approved'} onClick={() => saveReview(goal, 'approved')}>Approve</button>
+
+                  <button type="button" style={btnSmall('#b45309')} disabled={savingGoal === id || goal.approvalStatus === 'rejected'} onClick={() => saveReview(goal, 'rejected')}>Request changes</button>
 
                 </div>
 

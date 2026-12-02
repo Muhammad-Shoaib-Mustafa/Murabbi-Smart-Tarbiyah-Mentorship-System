@@ -114,9 +114,20 @@ const remove = async (id) => {
   });
 };
 
+// Recordings owned by one user (all recordings when no email is given), newest first.
+const list = async (ownerEmail) => {
+  const items = await getAll();
+  const email = String(ownerEmail || "").trim().toLowerCase();
+  return (items || [])
+    .filter((item) => !email || String(item.ownerEmail || "").toLowerCase() === email)
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+};
+
 export const recordingService = {
   save,
   getAll,
   getById,
+  get: getById,
+  list,
   delete: remove,
 };

@@ -32,6 +32,8 @@ import EventsManagement from './Pages/admin/EventsManagement';
 import VolunteerRegistrations from './Pages/admin/VolunteerRegistrations';
 import ParticipationRecords from './Pages/admin/ParticipationsRecords';
 import SystemSettings from './Pages/admin/SystemSettings';
+import InstitutionAnalytics from './Pages/admin/InstitutionAnalytics';
+import RiskAlerts from './Pages/shared/RiskAlerts';
 import MetricDrilldown from './Pages/admin/MetricDrilldown';
 import Community from './Pages/mentee/Community';
 import MySessionLibrary from './Pages/mentee/MySessionLibrary';
@@ -271,6 +273,8 @@ const fromApiSignal = (signal = {}) => ({
   at: signal.at || signal.createdAt,
   server: true,
 });
+// System settings are stored in MongoDB; the settings form keeps its older field names.
+const fromApiSettings = (s = {}) => ({ ...s, institution: s.institutionName, maintenance: Boolean(s.maintenanceMode), sessionLength: String(s.sessionLength || 30), maxMentees: String(s.maxMentees || 8) });
 const SESSIONS_KEY = 'm_sessions';
 const GOALS_KEY = 'm_goals';
 
@@ -375,9 +379,9 @@ const HOME_FEATURES = {
 const TABS = {
   mentee: ['overview', 'profile', 'chat', 'goals', 'achievements', 'community', 'session-library', 'sessions', 'counseling', 'settings'],
   visitor: ['chat'],
-  mentor: ['dashboard', 'mentees', 'schedule', 'history', 'counseling', 'reports', 'settings'],
-  admin: ['overview', 'users', 'allocations', 'events', 'volunteer-registrations', 'participation', 'counseling', 'reports', 'settings'],
-  coordinator: ['overview', 'events', 'records', 'settings'],
+  mentor: ['dashboard', 'mentees', 'schedule', 'history', 'counseling', 'risk-alerts', 'reports', 'settings'],
+  admin: ['overview', 'analytics', 'users', 'allocations', 'events', 'volunteer-registrations', 'participation', 'counseling', 'risk-alerts', 'reports', 'settings'],
+  coordinator: ['overview', 'events', 'volunteer-registrations', 'participation', 'settings'],
 };
 
 const ROLE_INFO = {
@@ -948,9 +952,9 @@ const [resetPassword2, setResetPassword2] = useState('');
     return () => { cancelled = true; };
   }, [sessionEmail, currentUser?.role]);
 
-  // Load real session records from MongoDB whenever an authenticated mentee/mentor enters the portal.
+  // Load real session records from MongoDB whenever an authenticated mentee, mentor or admin enters the portal.
   useEffect(() => {
-    if (!currentUser || !['mentor', 'mentee'].includes(currentUser.role)) return;
+    if (!currentUser || !['mentor', 'mentee', 'admin'].includes(currentUser.role)) return;
     let cancelled = false;
     const loadSessions = async () => {
       setSessionLoadComplete(false);
@@ -960,7 +964,7 @@ const [resetPassword2, setResetPassword2] = useState('');
       }
       setSessionSyncBusy(true);
       try {
-        const data = await apiRequest('/sessions/my?limit=50');
+        const data = await apiRequest(`/sessions/my?limit=${currentUser.role === 'admin' ? 1000 : 200}`);
         if (!cancelled && Array.isArray(data.sessions)) {
           setSessions(data.sessions.map(fromApiSession));
         }
@@ -1069,7 +1073,7 @@ const [resetPassword2, setResetPassword2] = useState('');
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY);
     const canReceiveAuthenticatedNotifications = Boolean(
-      token && currentUser && ['mentee', 'mentor', 'admin'].includes(currentUser.role)
+      token && currentUser && ['mentee', 'mentor', 'admin', 'coordinator'].includes(currentUser.role)
     );
     if (!canReceiveAuthenticatedNotifications) return;
     const disconnect = connectNotificationSocket((notification) => {
@@ -1105,7 +1109,7 @@ const [resetPassword2, setResetPassword2] = useState('');
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY);
     const canLoadAuthenticatedNotifications = Boolean(
-      token && currentUser && ['mentee', 'mentor', 'admin'].includes(currentUser.role)
+      token && currentUser && ['mentee', 'mentor', 'admin', 'coordinator'].includes(currentUser.role)
     );
     if (!canLoadAuthenticatedNotifications) { setServerNotifications([]); return; }
     let cancelled = false;
@@ -1170,6 +1174,13 @@ const [resetPassword2, setResetPassword2] = useState('');
   useEffect(() => { write(USERS_KEY, users); }, [users]);
   useEffect(() => { write(SESSIONS_KEY, sessions); }, [sessions]);
   useEffect(() => { write(GOALS_KEY, goals); }, [goals]);
+  // Administrators load the institution-wide settings saved in MongoDB.
+  useEffect(() => {
+    if (currentUser?.role !== 'admin' || !localStorage.getItem(TOKEN_KEY)) return;
+    let cancelled = false;
+    apiRequest('/settings').then((data) => { if (!cancelled && data.settings) setSystemSettings(fromApiSettings(data.settings)); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [currentUser?.role, sessionEmail]);
   useEffect(() => { write('murabbi_student_feedback', studentFeedback); }, [studentFeedback]);
   useEffect(() => { write('murabbi_demo_counseling', counselingRequests); }, [counselingRequests]);
   useEffect(() => { write('murabbi_mentor_feedback', mentorFeedback); }, [mentorFeedback]);
@@ -1351,8 +1362,8 @@ const handleAuthSubmit = async (e) => {
 
     // SIGNUP
     if (authMode === 'signup') {
-      if (selectedRole === 'admin') {
-        setAuthError('Admin accounts are created by authorized administrators.');
+      if (selectedRole === 'admin' || selectedRole === 'coordinator') {
+        setAuthError('Admin and coordinator accounts are created by authorized administrators.');
         return;
       }
 
@@ -1457,7 +1468,7 @@ const handleAuthSubmit = async (e) => {
 
   const handleLogout = () => {
     // Clear authentication only. Keep registered accounts and saved application data.
-    const roleForLogin = currentUser?.role === 'coordinator' ? 'admin' : (currentUser?.role || selectedRole || 'mentee');
+    const roleForLogin = currentUser?.role || selectedRole || 'mentee';
     ['m_session', 'm_view', 'm_role', 'm_tab', TOKEN_KEY, 'murabbi_active_session_room'].forEach((k) => localStorage.removeItem(k));
     setRoomSessionId(null);
     setRoomJustBooked(false);
@@ -1536,7 +1547,7 @@ const handleAuthSubmit = async (e) => {
     try {
       // Send recent turns of this chat mode so the assistant keeps context.
       const history = messages
-        .filter((item) => item.mode === activeMode && item.kind !== 'support' && typeof item.text === 'string' && item.text.trim())
+        .filter((item) => item.mode === activeMode && !['support', 'fallback', 'error'].includes(item.kind) && typeof item.text === 'string' && item.text.trim())
         .slice(-12)
         .map((item) => ({ role: item.sender === 'user' ? 'user' : 'model', text: item.text }));
       const chatToken = localStorage.getItem(TOKEN_KEY);
@@ -1584,6 +1595,7 @@ const handleAuthSubmit = async (e) => {
         sender: 'ai',
         text: reply,
         mode: activeMode,
+        ...(data.fallback ? { kind: 'fallback' } : {}),
         ...(mood ? { mood } : {})
       }]);
     } catch (error) {
@@ -2051,8 +2063,7 @@ const handleAuthSubmit = async (e) => {
 
   const u = currentUser || {};
   const storedRole = currentUser?.role || 'visitor';
-  // Legacy coordinator accounts now use the Admin community-management workspace.
-  const role = storedRole === 'coordinator' ? 'admin' : storedRole;
+  const role = storedRole;
 
   const openSessionRoom = (sessionId, justBooked = false) => {
     const id = String(sessionId || '').trim();
@@ -2162,7 +2173,14 @@ const handleAuthSubmit = async (e) => {
     if(recent && (new Date(todayKey()+'T00:00:00')-new Date(recent.date+'T00:00:00'))/86400000>30) reasons.push('Last completed session over 30 days ago');
     return {...x,reasons};
   }).filter(x=>x.reasons.length);
-  const mentorFeedbackMine = mentorFeedback.filter(f=>f.mentorEmail===u.email);
+  // Feedback saved on sessions in the database, plus any older entries kept in this browser.
+  const serverMentorFeedback = sessions
+    .filter((s) => s.mentorEmail === u.email && s.mentorFeedback)
+    .map((s) => ({ sessionId: s.id, mentorEmail: u.email, menteeEmail: s.menteeEmail, rating: s.mentorRating, text: s.mentorFeedback, createdAt: s.mentorFeedbackAt }));
+  const mentorFeedbackMine = [
+    ...serverMentorFeedback,
+    ...mentorFeedback.filter((f) => f.mentorEmail === u.email && !serverMentorFeedback.some((x) => String(x.sessionId) === String(f.sessionId))),
+  ];
   const mentorCss = `.mm-hero{background:linear-gradient(115deg,#0a2a33,#0a4f4a 65%,#0b6b5c);border-radius:22px;color:white;padding:27px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}.mm-hero h2{font-size:27px;margin:8px 0}.mm-hero p{color:#bfe3d3;margin:0;font-size:13px}.mm-hero button{background:white;color:#0a4f4a;border:0;border-radius:10px;padding:12px 16px;font-weight:800;cursor:pointer}.mm-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:15px}.mm-metric{background:white;border:1px solid #dbe7e1;border-radius:17px;padding:19px}.mm-metric small{color:#64766D;font-weight:700}.mm-metric strong{display:block;font-size:28px;margin-top:9px;color:#0a2a33}.mm-alert{background:#fff;border:1px solid #dbe7e1;border-radius:14px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mm-alert p{margin:5px 0 0;font-size:12px;color:#64766D}.mm-alert button{border:0;background:#e5f3ec;color:#08594d;padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:700}.mm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.mm-section{background:white;border:1px solid #dbe7e1;border-radius:18px;padding:20px}.mm-section h3{margin:0 0 13px;color:#0a2a33}.mm-muted{color:#64766D;font-size:12px;line-height:1.5}
 /* Keep mentor portal cards and dashboard in the same Murabbi palette */
 .mm-hero{background:radial-gradient(ellipse at 90% 10%,rgba(216,181,99,.24),transparent 34%),linear-gradient(115deg,#062d37,#0b6858 70%,#124d50);border:1px solid #d3b66d;box-shadow:0 14px 35px rgba(6,67,56,.18)}
@@ -2276,7 +2294,31 @@ const handleAuthSubmit = async (e) => {
     });
     setAdminNotice({ title: '', message: '', channel: 'in-app', audience: 'both', email: '', phone: '' });
   };
-  const saveSystemSettings = (e) => { e.preventDefault(); write('murabbi_admin_settings', systemSettings); setNotice({ type: 'success', text: 'System settings saved on this device.' }); };
+  const saveSystemSettings = async (e) => {
+    e.preventDefault();
+    const s = systemSettings;
+    try {
+      const data = await apiRequest('/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          institutionName: s.institution,
+          sessionLength: Number(s.sessionLength),
+          maxMentees: Number(s.maxMentees),
+          maxSessionsPerWeek: Number(s.maxSessionsPerWeek ?? 3),
+          inactivityDays: Number(s.inactivityDays ?? 14),
+          loginInactivityDays: Number(s.loginInactivityDays ?? 21),
+          chatRetentionDays: Number(s.chatRetentionDays ?? 180),
+          maintenanceMode: Boolean(s.maintenance),
+          helplines: s.helplines,
+        }),
+      });
+      setSystemSettings(fromApiSettings(data.settings));
+      write('murabbi_admin_settings', fromApiSettings(data.settings));
+      setNotice({ type: 'success', text: data.message || 'System settings saved.' });
+    } catch (error) {
+      setNotice({ type: 'error', text: `Settings were not saved: ${error.message}` });
+    }
+  };
   const saveCommunityProgram = (e) => {
     e.preventDefault();
     const title = communityDraft.title.trim();
@@ -2478,7 +2520,7 @@ const handleAuthSubmit = async (e) => {
   };
 
   const refreshMySessions = async () => {
-    const data = await apiRequest('/sessions/my?limit=50');
+    const data = await apiRequest('/sessions/my?limit=200');
     if (Array.isArray(data.sessions)) setSessions(data.sessions.map(fromApiSession));
     return data.sessions || [];
   };
@@ -2622,8 +2664,8 @@ const handleAuthSubmit = async (e) => {
     setEditGoalId(null); setNotice({ type: 'success', text: 'Goal updated.' });
   };
 
-const reviewGoal = async (id, text) => {
-  if (!String(text || '').trim()) {
+const reviewGoal = async (id, text, decision) => {
+  if (!String(text || '').trim() && !decision) {
     setNotice({
       type: 'error',
       text: 'Please write a review before saving.'
@@ -2636,7 +2678,8 @@ const reviewGoal = async (id, text) => {
       await apiRequest(`/goals/${id}/review`, {
         method: 'PATCH',
         body: JSON.stringify({
-          mentorReview: text.trim()
+          ...(String(text || '').trim() ? { mentorReview: text.trim() } : {}),
+          ...(decision ? { decision } : {})
         })
       });
     } catch (error) {
@@ -2654,7 +2697,8 @@ const reviewGoal = async (id, text) => {
         ? {
             ...g,
             id: String(g.id || g._id),
-            mentorReview: text.trim(),
+            ...(String(text || '').trim() ? { mentorReview: text.trim() } : {}),
+            ...(decision ? { approvalStatus: decision } : {}),
             reviewedAt: new Date().toISOString()
           }
         : g
@@ -2663,7 +2707,7 @@ const reviewGoal = async (id, text) => {
 
   setNotice({
     type: 'success',
-    text: 'Goal review saved successfully.'
+    text: decision === 'approved' ? 'Goal approved.' : decision === 'rejected' ? 'Changes requested for this goal.' : 'Goal review saved successfully.'
   });
 };
 
@@ -3119,6 +3163,7 @@ const reviewGoal = async (id, text) => {
           <div style={{ fontWeight: '700', fontSize: '14px', color: '#0a2a33' }}>{fmtDate(s.date)} • {fmtTime(s.time)}</div>
           <div style={{ fontSize: '13px', color: '#64766D', marginTop: '2px' }}>{forMentor ? s.menteeName : `with ${mentorNameOf(s.mentorEmail)}`} — {s.topic}</div>
           {forMentor && s.mentorNotes && <div style={{ marginTop: 7, maxWidth: 620, padding: '8px 10px', borderRadius: 8, background: '#edf7f1', color: '#285b4c', fontSize: 12, whiteSpace: 'pre-wrap' }}><b>Saved notes:</b> {s.mentorNotes}</div>}
+          {!forMentor && s.mentorFeedback && <div style={{ marginTop: 7, maxWidth: 620, padding: '8px 10px', borderRadius: 8, background: '#edf7f1', color: '#285b4c', fontSize: 12, whiteSpace: 'pre-wrap' }}><b>Mentor feedback:</b> {s.mentorFeedback}{s.mentorRating ? ` · Progress ${s.mentorRating}/5` : ''}</div>}
           {!forMentor && s.feedback && <div style={{ marginTop: 7, maxWidth: 620, padding: '8px 10px', borderRadius: 8, background: '#f1f5f9', color: '#52665F', fontSize: 12, whiteSpace: 'pre-wrap' }}><b>Your feedback:</b> {s.feedback}{s.rating ? ` · ${s.rating}/5` : ''}</div>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -3239,6 +3284,7 @@ const reviewGoal = async (id, text) => {
               <button onClick={() => handlePortalTabClick('schedule')} style={navBtnStyle(tab === 'schedule')}><Calendar size={18} /> My Schedule</button>
               <button onClick={() => handlePortalTabClick('history')} style={navBtnStyle(tab === 'history')}><ClipboardList size={18} /> Session History</button>
               <button onClick={() => handlePortalTabClick('counseling')} style={navBtnStyle(tab === 'counseling')}><HandHeart size={18} /> Counseling Requests</button>
+              <button onClick={() => handlePortalTabClick('risk-alerts')} style={navBtnStyle(tab === 'risk-alerts')}><BellRing size={18} /> Risk Alerts</button>
               <button onClick={() => handlePortalTabClick('reports')} style={navBtnStyle(tab === 'reports')}><BookOpen size={18} /> Tarbiyah Reports</button>
               <button onClick={() => handlePortalTabClick('settings')} style={navBtnStyle(tab === 'settings')}><Settings size={18} /> Profile & Availability</button>
             </>)}
@@ -3248,7 +3294,8 @@ const reviewGoal = async (id, text) => {
             {role === 'coordinator' && (<>
               <button onClick={() => setActiveTab('overview')} style={navBtnStyle(tab === 'overview')}><BarChart3 size={18} /> Community Overview</button>
               <button onClick={() => setActiveTab('events')} style={navBtnStyle(tab === 'events')}><Calendar size={18} /> Event Management</button>
-              <button onClick={() => setActiveTab('records')} style={navBtnStyle(tab === 'records')}><ClipboardList size={18} /> Volunteer Records</button>
+              <button onClick={() => setActiveTab('volunteer-registrations')} style={navBtnStyle(tab === 'volunteer-registrations')}><Users size={18} /> Volunteer Registrations</button>
+              <button onClick={() => setActiveTab('participation')} style={navBtnStyle(tab === 'participation')}><ClipboardList size={18} /> Participation Records</button>
               <button onClick={() => setActiveTab('settings')} style={navBtnStyle(tab === 'settings')}><Settings size={18} /> Profile & Settings</button>
             </>)}
           </div>
@@ -3312,7 +3359,7 @@ const reviewGoal = async (id, text) => {
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontSize: 15, fontWeight: 800, color: '#0a2a33', overflowWrap: 'anywhere' }}>{displayName}</div>
                     <div style={{ fontSize: 12, color: '#64766D', marginTop: 3, overflowWrap: 'anywhere' }}>{displayEmail}</div>
-                    <span style={{ display: 'inline-block', marginTop: 7, padding: '3px 8px', borderRadius: 999, background: '#e8f4ef', color: '#0b6b5c', fontSize: 10, fontWeight: 800, letterSpacing: '.05em', textTransform: 'uppercase' }}>{role === 'mentee' ? 'Mentee' : role === 'mentor' ? 'Mentor' : role === 'admin' ? 'Administrator' : 'Visitor'}</span>
+                    <span style={{ display: 'inline-block', marginTop: 7, padding: '3px 8px', borderRadius: 999, background: '#e8f4ef', color: '#0b6b5c', fontSize: 10, fontWeight: 800, letterSpacing: '.05em', textTransform: 'uppercase' }}>{role === 'mentee' ? 'Mentee' : role === 'mentor' ? 'Mentor' : role === 'admin' ? 'Administrator' : role === 'coordinator' ? 'Coordinator' : 'Visitor'}</span>
                   </div>
                 </div>
                 <div style={{ borderTop: '1px solid #edf2ef', borderBottom: '1px solid #edf2ef', padding: '10px 4px', display: 'grid', gap: 9 }}>
@@ -3431,6 +3478,7 @@ const reviewGoal = async (id, text) => {
             metricValueStyle={metricValueStyle} avgScore={avgScore} cardStyle={cardStyle}
             cardTitleStyle={cardTitleStyle} exportCsv={exportCsv} ExportBar={ExportBar}
             menteeStats={menteeStats} thStyle={thStyle} tdStyle={tdStyle}
+            refreshSessions={refreshMySessions}
           />
 
           {/* ================= ADMIN ================= */}
@@ -3455,7 +3503,7 @@ const reviewGoal = async (id, text) => {
             return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px', padding: '22px 24px', borderRadius: '18px', background: 'linear-gradient(120deg,#0B3B2E 0%,#0F4C3A 100%)', border: '1px solid rgba(243,198,79,.35)', borderLeft: '4px solid #F3C64F', boxShadow: '0 10px 26px rgba(11,59,46,.12)' }}>
-                  <div style={{ minWidth: 0, flex: '1 1 320px' }}><span style={{ display: 'block', color: '#F3C64F', fontSize: '11px', fontWeight: 900, letterSpacing: '.12em', textTransform: 'uppercase' }}>Administration</span><h2 style={{ margin: '6px 0 0', fontSize: '24px', lineHeight: 1.2, fontWeight: 850, color: '#fff' }}>System overview</h2><p style={{ margin: '7px 0 0', color: '#D5E5DC', fontSize: '13px', lineHeight: 1.5 }}>Live view of the data currently stored in this Murabbi browser session.</p></div>
+                  <div style={{ minWidth: 0, flex: '1 1 320px' }}><span style={{ display: 'block', color: '#F3C64F', fontSize: '11px', fontWeight: 900, letterSpacing: '.12em', textTransform: 'uppercase' }}>Administration</span><h2 style={{ margin: '6px 0 0', fontSize: '24px', lineHeight: 1.2, fontWeight: 850, color: '#fff' }}>System overview</h2><p style={{ margin: '7px 0 0', color: '#D5E5DC', fontSize: '13px', lineHeight: 1.5 }}>Live view of students, mentors and sessions from the database.</p></div>
                   <button style={{ ...btnGhost, display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'center', borderColor: 'rgba(243,198,79,.55)', color: '#0B3B2E', background: '#F3C64F', fontWeight: 800, flex: 'none' }} onClick={() => { setAdminRefresh((n) => n + 1); setNotice({ type: 'success', text: 'Dashboard metrics refreshed.' }); }}><RotateCcw size={15} /> Refresh metrics</button>
                   <button type="button" style={{ ...btnGhost, display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'center', borderColor: 'rgba(243,198,79,.65)', color: '#fff', background: 'rgba(255,255,255,.08)', fontWeight: 800, flex: 'none' }} onClick={() => setActiveTab('participation')}><ClipboardList size={15} /> Participation Records</button>
                 </div>
@@ -3533,7 +3581,7 @@ const reviewGoal = async (id, text) => {
                 <div style={{ ...cardStyle }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', padding: '16px 18px', marginBottom: '14px', borderRadius: '14px', background: 'linear-gradient(110deg,#0B3B2E,#0F4C3A)', border: '1px solid rgba(243,198,79,.3)', borderLeft: '4px solid #F3C64F' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}><span style={{ width: '42px', height: '42px', flex: 'none', display: 'grid', placeItems: 'center', borderRadius: '12px', background: 'rgba(243,198,79,.14)', border: '1px solid rgba(243,198,79,.28)' }}><BarChart3 size={20} color="#F3C64F"/></span><div><h3 style={{ margin: 0, color: '#fff', fontSize: '18px', fontWeight: 850, lineHeight: 1.25 }}>Mentor performance</h3><p style={{ margin: '4px 0 0', color: '#D5E5DC', fontSize: '12px', lineHeight: 1.45 }}>Assigned student progress and completed mentorship sessions.</p></div></div>
-                    <span style={badge('#047857','#d1fae5')}>Based on current local data</span>
+                    <span style={badge('#047857','#d1fae5')}>Based on database records</span>
                   </div>
                   <p style={{fontSize:'12px',color:'#64766D',margin:'0 0 12px'}}>Performance indicators combine assigned student goal-completion averages and completed mentorship sessions.</p>
                   <div style={{overflowX:'auto'}}><table style={{width:'100%',minWidth:'620px',borderCollapse:'collapse',fontSize:'13px',textAlign:'left'}}>
@@ -3626,7 +3674,7 @@ const reviewGoal = async (id, text) => {
                     <div style={{minWidth:0}}>
                       <span className="allocation-eyebrow">STAFF PROFILE SETUP</span>
                       <h3 style={{fontSize:'19px',color:'#ffffff'}}>Add mentor manually</h3>
-                      <p style={{color:'#e2ece6'}}>For staff invited by the university who have not completed signup. This creates a local profile only; secure account activation should be handled by the backend.</p>
+                      <p style={{color:'#e2ece6'}}>For staff invited by the university who have not completed signup. This creates a real mentor account. The mentor activates it with Forgot password on the sign-in page.</p>
                     </div>
                   </div>
                 </header>
@@ -3710,9 +3758,11 @@ const reviewGoal = async (id, text) => {
             </div>
           )}
 
-          {role === 'admin' && tab === 'events' && <EventsManagement programs={communityPrograms} participation={communityParticipation} onSave={saveEventToDatabase} onDelete={archiveEventInDatabase} />}
-          {role === 'admin' && tab === 'volunteer-registrations' && <VolunteerRegistrations programs={communityPrograms} participation={communityParticipation} users={users} onUpdate={updateParticipation} />}
-          {role === 'admin' && tab === 'participation' && <ParticipationRecords programs={communityPrograms} participation={communityParticipation} users={users} institution={u.university || 'Riphah International University'} onUpdate={updateParticipation} onDelete={deleteParticipation} />}
+          {(role === 'mentor' || role === 'admin') && tab === 'risk-alerts' && <RiskAlerts role={role} />}
+          {role === 'admin' && tab === 'analytics' && <InstitutionAnalytics />}
+          {(role === 'admin' || role === 'coordinator') && tab === 'events' && <EventsManagement programs={communityPrograms} participation={communityParticipation} onSave={saveEventToDatabase} onDelete={archiveEventInDatabase} />}
+          {(role === 'admin' || role === 'coordinator') && tab === 'volunteer-registrations' && <VolunteerRegistrations programs={communityPrograms} participation={communityParticipation} users={users} onUpdate={updateParticipation} />}
+          {(role === 'admin' || role === 'coordinator') && tab === 'participation' && <ParticipationRecords programs={communityPrograms} participation={communityParticipation} users={users} institution={u.university || 'Riphah International University'} onUpdate={updateParticipation} onDelete={deleteParticipation} />}
 
           {role === 'admin' && tab === 'settings' && (
             <SystemSettings
@@ -3818,8 +3868,6 @@ const reviewGoal = async (id, text) => {
             metricValueStyle={metricValueStyle} badge={badge} ExportBarComponent={ExportBar}
           />}
           {role === 'coordinator' && tab === 'overview' && <CoordinatorOverview programs={communityPrograms} participation={communityParticipation} onGo={setActiveTab} />}
-          {role === 'coordinator' && tab === 'events' && <CoordinatorEvents programs={communityPrograms} participation={communityParticipation} onSave={saveProgramFromCoordinator} onDelete={deleteProgramFromCoordinator} />}
-          {role === 'coordinator' && tab === 'records' && <CoordinatorRecords programs={communityPrograms} participation={communityParticipation} onUpdate={updateParticipation} onDelete={deleteParticipation} />}
           {role === 'coordinator' && tab === 'settings' && (
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(260px,.8fr)', gap: '18px' }}>
               <form onSubmit={saveSettings} style={cardStyle}>
@@ -3863,7 +3911,7 @@ const reviewGoal = async (id, text) => {
 
           <Menteeprofile {...{ role, tab, u, displayName, displayEmail, my, metricCardStyle, metricLabelStyle, metricValueStyle, cardStyle, cardTitleStyle, btnGhost, btnSmall, btnPrimary, inputStyle, infoRowStyle, editing, setEditSem, setEditGpa, setEditing, saveProfile, editSem, editGpa, SEMESTERS, myMentor, mentorsList, pickMentor, setPickMentor, matchMentors, students, systemSettings, assignMentor, setNotice, Avatar, setActiveTab }} />
 
-          <MenteeChat {...{ role, tab, chatMode, setChatMode, messages, SENT_STYLE, badge, modeBtnStyle, handleSendMessage, input, setInput, isChatSending }} />
+          <MenteeChat {...{ role, tab, chatMode, setChatMode, messages, setMessages, SENT_STYLE, badge, modeBtnStyle, handleSendMessage, input, setInput, isChatSending }} />
           <MenteeGoals {...{ role, tab, my, myGoals, GOAL_TYPES, gStatus, goalFilter, setGoalFilter, goalSearch, setGoalSearch, goalPrioFilter, setGoalPrioFilter, cardStyle, cardTitleStyle, badge, metricLabelStyle, metricValueStyle, inputStyle, goalTitle, setGoalTitle, goalDescription, setGoalDescription, goalTasksDraft, setGoalTasksDraft, goalStartDate, setGoalStartDate, goalReminderAt, setGoalReminderAt, goalReminderFrequency, setGoalReminderFrequency, goalType, setGoalType, goalPriority, setGoalPriority, goalDue, setGoalDue, todayKey, btnPrimary, addGoal, modeBtnStyle, editGoalId, goalDraft, setGoalDraft, saveGoalEdit, setEditGoalId, btnSmall, btnGhost, PRIORITY_COLORS, fmtDate, setGoalStatus, deleteGoal, toggleGoalTask, goalServerReady }} />
 
           {role === 'mentee' && tab === 'settings' && (
@@ -4669,7 +4717,7 @@ function StudentDetailModal({ user, stats, risk, RISK_COLORS, sessions, mentorNa
 
 // ==================== ADDED FRONTEND MODULES ====================
 
-// ---- Sentiment analysis (on-device keyword preview; the Python NLP backend can replace sentimentOf later) ----
+// ---- Sentiment analysis (instant on-device preview; the server runs the same check and raises risk alerts) ----
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SENT_LEX = {
   distress: ['suicide', 'suicidal', 'kill myself', 'end my life', 'want to die', 'self harm', 'hurt myself', 'no reason to live', 'khudkushi', 'marna chahta', 'marna chahti', 'jeena nahi'],
@@ -4941,7 +4989,7 @@ function CoordinatorOverview({ programs, participation, onGo }) {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: '12px', marginTop: '18px' }}>
           {[['Events & initiatives', programs.length], ['Registrations', recs.length], ['Unique students', unique], ['Marked attended', attended], ['Volunteer hours', hours]].map(([k, v]) => <div key={k} style={{ padding: '14px', border: '1px solid #dbe7e1', borderRadius: '12px', background: '#fff' }}><div style={metricLabelStyle}>{k}</div><div style={metricValueStyle}>{v}</div></div>)}
         </div>
-        <div style={{ display: 'flex', gap: '10px', marginTop: '16px', flexWrap: 'wrap' }}><button type="button" style={btnPrimary} onClick={() => onGo('events')}>Manage events</button><button type="button" style={btnGhost} onClick={() => onGo('records')}>Open participation records</button></div>
+        <div style={{ display: 'flex', gap: '10px', marginTop: '16px', flexWrap: 'wrap' }}><button type="button" style={btnPrimary} onClick={() => onGo('events')}>Manage events</button><button type="button" style={btnGhost} onClick={() => onGo('participation')}>Open participation records</button></div>
       </div>
       <div style={cardStyle}>
         <h3 style={cardTitleStyle}><BarChart3 size={18} color="#0b6b5c" /> Participation by initiative</h3>
@@ -4951,100 +4999,6 @@ function CoordinatorOverview({ programs, participation, onGo }) {
     </div>
   );
 }
-function CoordinatorEvents({ programs, participation, onSave, onDelete }) {
-  const blank = { id: '', title: '', category: 'Social welfare', date: '', venue: '', capacity: '', description: '' };
-  const [f, setF] = useState(blank);
-  const [err, setErr] = useState('');
-  const [saving, setSaving] = useState(false);
-  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
-  const recs = Array.isArray(participation) ? participation : [];
-  const submit = async (e) => {
-    e.preventDefault();
-    if (!f.title.trim()) return setErr('Enter an event title.');
-    if (f.capacity && (!/^\d+$/.test(String(f.capacity).trim()) || Number(f.capacity) < 1 || Number(f.capacity) > 100000)) return setErr('Capacity must be a whole number greater than 0.');
-    setErr('');
-    setSaving(true);
-    try {
-      await Promise.resolve(onSave({ ...f, capacity: f.capacity ? Number(f.capacity) : '', title: f.title.trim(), venue: f.venue.trim(), description: f.description.trim() }, !!f.id));
-      setF(blank);
-    } catch (error) {
-      setErr(error?.message || 'Could not save this event. Please try again.');
-    } finally { setSaving(false); }
-  };
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      <form onSubmit={submit} style={cardStyle}>
-        <h3 style={cardTitleStyle}><Plus size={18} color="#0b6b5c" /> {f.id ? 'Edit event' : 'Add an event / initiative'}</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))', gap: '10px', marginTop: '14px' }}>
-          <input style={inputStyle} placeholder="Title" value={f.title} onChange={(e) => set('title', e.target.value)} />
-          <select style={inputStyle} value={f.category} onChange={(e) => set('category', e.target.value)}>{PROGRAM_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
-          <input type="date" style={inputStyle} value={f.date} onChange={(e) => set('date', e.target.value)} title="Event date" />
-          <input style={inputStyle} placeholder="Venue" value={f.venue} onChange={(e) => set('venue', e.target.value)} />
-          <input style={inputStyle} placeholder="Capacity (optional)" value={f.capacity} onChange={(e) => set('capacity', e.target.value)} />
-        </div>
-        <textarea rows={3} style={{ ...inputStyle, marginTop: '10px' }} placeholder="Description" value={f.description} onChange={(e) => set('description', e.target.value)} />
-        {err && <p style={{ color: '#b91c1c', fontSize: '13px', fontWeight: 600, margin: '10px 0 0' }}>{err}</p>}
-        <div style={{ display: 'flex', gap: '10px', marginTop: '14px' }}><button type="submit" disabled={saving} style={{ ...btnPrimary, opacity: saving ? .65 : 1, cursor: saving ? 'wait' : 'pointer' }}>{saving ? 'Saving…' : f.id ? 'Save changes' : 'Add event'}</button>{f.id && <button type="button" style={btnGhost} onClick={() => { setF(blank); setErr(''); }}>Cancel edit</button>}</div>
-      </form>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: '14px' }}>
-        {programs.map((p) => {
-          const n = recs.filter((r) => r.programId === p.id || r.programTitle === p.title).length;
-          return (
-            <div key={p.id} style={{ ...cardStyle, padding: '18px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <span style={{ ...badge('#0f766e', '#ccfbf1'), alignSelf: 'flex-start' }}>{p.category}</span>
-              <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, color: '#0a2a33' }}>{p.title}</h3>
-              <p style={{ margin: 0, fontSize: '13px', color: '#64766D', lineHeight: 1.6 }}>{p.description || 'No description added.'}</p>
-              <div style={{ fontSize: '12px', color: '#52665F' }}>{p.date ? `📅 ${fmtDate(p.date)}` : '📅 Date not set'}{p.venue ? ` · 📍 ${p.venue}` : ''}</div>
-              <div style={{ fontSize: '12px', color: '#52665F' }}>👥 {n} registered{p.capacity ? ` of ${p.capacity}` : ''}</div>
-              <div style={{ display: 'flex', gap: '8px', marginTop: 'auto', paddingTop: '6px' }}>
-                <button type="button" style={btnSmall('#0b6b5c')} onClick={() => { setF({ id: p.id, title: p.title, category: p.category, date: p.date || '', venue: p.venue || '', capacity: p.capacity || '', description: p.description || '' }); window.scrollTo?.(0, 0); }}><Pencil size={13} /> Edit</button>
-                <button type="button" style={btnSmall('#dc2626')} onClick={() => { if (window.confirm(`Delete “${p.title}”?`)) onDelete(p.id); }}><Trash2 size={13} /> Delete</button>
-              </div>
-            </div>
-          );
-        })}
-        {programs.length === 0 && <div style={cardStyle}><p style={{ margin: 0, color: '#64766D' }}>No events yet. Add your first one above.</p></div>}
-      </div>
-    </div>
-  );
-}
-function CoordinatorRecords({ programs, participation, onUpdate, onDelete }) {
-  const [q, setQ] = useState('');
-  const [prog, setProg] = useState('all');
-  const [st, setSt] = useState('all');
-  const recs = (Array.isArray(participation) ? participation : []).filter((r) => (prog === 'all' || r.programId === prog || r.programTitle === prog) && (st === 'all' || (r.status || 'Registered') === st) && `${r.studentName || ''} ${r.studentEmail || ''}`.toLowerCase().includes(q.toLowerCase()));
-  const head = ['Student', 'Initiative', 'Joined', 'Attendance', 'Hours'];
-  const safeDate = (value) => { const d = value ? new Date(value) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString() : '—'; };
-  const rows = recs.map((r) => [r.studentName || r.studentEmail, r.programTitle, safeDate(r.joinedAt), r.status || 'Registered', r.hours || 0]);
-  return (
-    <div style={cardStyle}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-        <div><h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: '#0a2a33' }}>Volunteer tracking & participation records</h2><p style={{ fontSize: '13px', color: '#64766D', margin: '6px 0 0' }}>Mark attendance, log volunteer hours and keep a record of student engagement.</p></div>
-        <ExportBar name="volunteer-records" title="Volunteer & Participation Records" headers={head} rows={rows} />
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(180px,1fr) 220px 160px', gap: '10px', margin: '16px 0' }}>
-        <input style={inputStyle} placeholder="Search student..." value={q} onChange={(e) => setQ(e.target.value)} />
-        <select style={inputStyle} value={prog} onChange={(e) => setProg(e.target.value)}><option value="all">All initiatives</option>{programs.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select>
-        <select style={inputStyle} value={st} onChange={(e) => setSt(e.target.value)}><option value="all">Any attendance</option><option>Registered</option><option>Attended</option><option>Absent</option></select>
-      </div>
-      <div style={{ overflowX: 'auto' }}><table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
-        <thead><tr style={{ borderBottom: '2px solid #dbe7e1', color: '#64766D' }}>{[...head, ''].map((h, i) => <th key={i} style={thStyle}>{h}</th>)}</tr></thead>
-        <tbody>
-          {recs.length === 0 && <tr><td colSpan="6" style={{ padding: '24px', textAlign: 'center', color: '#64766D' }}>No participation records yet.</td></tr>}
-          {recs.map((r) => (
-            <tr key={r.id} style={{ borderBottom: '1px solid #dbe7e1' }}>
-              <td style={{ ...tdStyle, fontWeight: 700 }}>{r.studentName || r.studentEmail}</td><td style={tdStyle}>{r.programTitle}</td><td style={tdStyle}>{safeDate(r.joinedAt)}</td>
-              <td style={tdStyle}><select style={{ ...inputStyle, padding: '6px 8px', width: '130px' }} value={r.status || 'Registered'} onChange={(e) => onUpdate(r.id, { status: e.target.value })}><option>Registered</option><option>Attended</option><option>Absent</option></select></td>
-              <td style={tdStyle}><input type="number" min="0" max="500" style={{ ...inputStyle, padding: '6px 8px', width: '80px' }} value={r.hours ?? 0} onChange={(e) => onUpdate(r.id, { hours: Math.min(500, Math.max(0, Number(e.target.value) || 0)) })} /></td>
-              <td style={tdStyle}><button type="button" style={btnSmall('#dc2626')} onClick={() => { if (window.confirm('Remove this participation record?')) onDelete(r.id); }}><Trash2 size={13} /></button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
-    </div>
-  );
-}
-
 // ---------- extra styles for the new features ----------
 const inputStyle = { width: '100%', boxSizing: 'border-box', padding: '11px 14px', borderRadius: '10px', border: '1px solid #c4d5cd', outline: 'none', fontSize: '14px', fontFamily: 'inherit', background: '#fff', color: '#0a2a33' };
 const btnGhost = { padding: '8px 14px', borderRadius: '8px', border: '1px solid #c4d5cd', background: '#fff', color: '#36554B', fontWeight: '700', fontSize: '13px', cursor: 'pointer' };

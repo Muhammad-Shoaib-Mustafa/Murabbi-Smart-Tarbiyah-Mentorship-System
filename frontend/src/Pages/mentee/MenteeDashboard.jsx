@@ -4,11 +4,20 @@ export default function MenteeDashboard(props) {
   const { role, tab, my, displayName, setActiveTab, myGoals, GOAL_TYPES, gStatus, todayKey, mentorNameOf, mySessions, ProgressRing, StudentAchievements, btnPrimary, inputStyle, studentRating, setStudentRating, studentReflection, setStudentReflection, setNotice, setStudentFeedback, studentFeedback, u } = props;
   const upcoming = mySessions.filter(x => x.status !== 'cancelled' && x.date >= todayKey()).sort((a,b)=>`${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)).slice(0,3);
   const goals = myGoals.slice(0,4);
+  // Growth score: share of goals from the last 90 days (created, due or completed) that are done.
+  const since = Date.now() - 90 * 24 * 60 * 60 * 1000;
+  const recentGoals = myGoals.filter((g) => {
+    const created = g.createdAt ? new Date(g.createdAt).getTime() : Date.now();
+    const completed = g.completedAt ? new Date(g.completedAt).getTime() : 0;
+    const due = g.due ? new Date(g.due).getTime() : 0;
+    return created >= since || completed >= since || due >= since;
+  });
+  const growthScore = recentGoals.length ? Math.round((recentGoals.filter((g) => gStatus(g) === "done").length / recentGoals.length) * 100) : 0;
   const stats = [
     {label:'Goals completed',value:my.done,note:`of ${my.total} goals`,icon:Target,tone:'mint'},
     {label:'Active goals',value:my.pending,note:'in your growth plan',icon:Leaf,tone:'lavender'},
     {label:'Sessions attended',value:my.attended,note:'with your mentors',icon:CalendarDays,tone:'peach'},
-    {label:'Growth score',value:`${my.score}%`,note:'overall journey progress',icon:Trophy,tone:'gold'}
+    {label:'Growth score',value:`${growthScore}%`,note:'goals completed in the last 90 days',icon:Trophy,tone:'gold'}
   ];
   if (!(role === 'mentee' && tab === 'overview')) return null;
   return <div className="mx-dashboard mx-dashboard-v2">
