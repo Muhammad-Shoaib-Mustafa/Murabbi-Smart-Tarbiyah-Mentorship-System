@@ -114,3 +114,5 @@ coverage/
 frontend/mentor-code.txt
 # Local VS Code workspace
 frontend/src/Murabbi.code-workspace
+!Murabbi-Backend/database/
+!Murabbi-Backend/database/*.js
