@@ -20,8 +20,43 @@ const riskSignalSchema = new mongoose.Schema(
 
     source: {
       type: String,
-      enum: ["chat", "inactivity", "manual"],
+      // chat: sentiment analysis, inactivity: no goals or sessions,
+      // login: no sign-in for a long time, attendance: missed sessions,
+      // concern: reported by the student, manual: added by staff
+      enum: ["chat", "inactivity", "login", "attendance", "concern", "manual"],
       default: "chat",
+    },
+
+    // Free-text details are only kept for concerns the student chose to report.
+    details: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 1500,
+    },
+
+    escalated: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    escalatedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    escalatedAt: {
+      type: Date,
+      default: null,
+    },
+
+    followUpNote: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 1000,
     },
 
     reason: {

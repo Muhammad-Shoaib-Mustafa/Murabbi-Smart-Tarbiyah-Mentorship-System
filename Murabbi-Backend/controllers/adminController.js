@@ -647,12 +647,16 @@ const createAdminUser = async (req, res) => {
       });
     }
 
-    if (!["mentee", "mentor"].includes(role)) {
+    if (!["mentee", "mentor", "coordinator", "admin"].includes(role)) {
       return res.status(400).json({
         success: false,
-        message: "Admin can create Student or Mentor accounts through this endpoint."
+        message: "Role must be Student, Mentor, Coordinator or Admin."
       });
     }
+
+    // Staff accounts (coordinator, admin) are created by an administrator who
+    // already knows the person, so they do not go through email verification.
+    const isStaffRole = ["coordinator", "admin"].includes(role);
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.status(400).json({
@@ -700,12 +704,30 @@ const createAdminUser = async (req, res) => {
       rollNo: rollNo || "",
       semester: semester || null,
       isActive: true,
-      isEmailVerified: false,
-      emailVerificationCodeHash: otpHash,
-      emailVerificationExpiresAt: new Date(Date.now() + 10 * 60 * 1000)
+      isEmailVerified: isStaffRole,
+      emailVerificationCodeHash: isStaffRole ? undefined : otpHash,
+      emailVerificationExpiresAt: isStaffRole ? undefined : new Date(Date.now() + 10 * 60 * 1000)
     });
 
     await user.save();
+
+    if (isStaffRole) {
+      return res.status(201).json({
+        success: true,
+        message: "Account created. The user can sign in with the temporary password.",
+        user: {
+          id: user._id,
+          _id: user._id,
+          fullName: user.fullName,
+          email: user.email,
+          role: user.role,
+          department: user.department,
+          phone: user.phone,
+          isActive: user.isActive,
+          isEmailVerified: user.isEmailVerified
+        }
+      });
+    }
 
     try {
       await sendVerificationEmail(user, otp);

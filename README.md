@@ -4,16 +4,17 @@ Murabbi is a mentorship platform for university students that combines Islamic c
 
 - **Frontend:** React 19 + Vite (`frontend/`)
 - **Backend:** Node.js, Express 5, MongoDB with Mongoose, Socket.IO (`Murabbi-Backend/`)
-- **AI:** Google Gemini for the AI Mentor and AI wellbeing chatbots
+- **AI:** Google Gemini or OpenAI for the AI Mentor and AI Psychiatrist chatbots, with a built-in fallback reply when neither is available
 
 ## Features
 
 | Portal | Features |
 | --- | --- |
-| Student | Profile management, goals with milestones and reminders, session booking with the assigned mentor, counseling requests, AI Mentor and AI wellbeing chat, achievements, community programs, session library |
-| Mentor | Assigned mentees with progress, schedule, session notes and feedback, session history, counseling requests, risk alerts, Tarbiyah reports, profile and availability |
-| Admin | User management (create, edit, suspend, delete), mentor allocation (manual and automatic matching), events, volunteer registrations, participation records, counseling overview, analytics with drill-down, CSV, Excel and PDF export, broadcast notifications, system settings |
-| System | JWT authentication with email verification, role-based access, sentiment analysis on AI chat, automatic risk alerts for stress, distress and inactivity, real-time in-app notifications, goal reminder emails |
+| Student | Profile management, goals with milestones and reminders, 90-day growth score, session booking, rescheduling and cancelling (up to 3 a week per mentor), mentor feedback on sessions, counseling requests, AI Mentor and AI Psychiatrist chat (disclaimer, crisis helplines, encrypted history, voice input and read aloud), Report a concern, achievements, community programs, session library |
+| Mentor | Assigned mentees with search and filters, goal review with approve or request changes, schedule, session notes, feedback and progress ratings, session history, counseling requests, risk alerts with acknowledge, follow-up notes and escalation, student sentiment summary, Tarbiyah reports, profile and availability |
+| Admin | User management (create, edit, suspend, delete, change role), mentor allocation (manual and automatic matching), institutional analytics (KPIs, weekly trends, mentor performance ranking, department analytics, anonymized view), risk alerts across the institution, events, volunteer registrations, participation records, counseling overview, reports with CSV, Excel and PDF export, broadcast notifications, system settings saved in the database (maintenance mode, weekly session limit, risk thresholds, chat retention, crisis helplines) |
+| Coordinator | Community overview, events, volunteer registrations and participation records |
+| System | JWT authentication with email verification, role-based access, sentiment analysis on AI chat, automatic Medium and High risk alerts for stress, distress, inactivity, missed sessions and not signing in, real-time in-app notifications, session booking, confirmation, cancellation and reminder emails, goal reminder emails |
 
 ## Requirements
 
@@ -53,23 +54,26 @@ After `npm run db:seed`, every demo account uses the password `Murabbi@123` (cha
 | Admin | admin.demo@murabbi.com |
 | Mentor | mentor.demo@murabbi.com, mentor2.demo@murabbi.com |
 | Student | student.demo@murabbi.com, student2.demo@murabbi.com, student3.demo@murabbi.com |
+| Coordinator | coordinator.demo@murabbi.com |
 
-Choose the matching role on the sign-in page.
+Choose the matching role on the sign-in page. Coordinators use the "Coordinator sign in" link under the portal choices.
 
 ## Configuration notes
 
 - **Email:** without `SMTP_USER` and `SMTP_PASS`, verification and password reset codes are printed in the backend console when `NODE_ENV` is not `production`. Set SMTP details (for example a Gmail app password) to send real email.
-- **AI chat:** set `GEMINI_API_KEY`. Without it the chat replies with a clear "not configured" message, but sentiment analysis and risk alerts still work.
+- **AI chat:** set `GEMINI_API_KEY` or `OPENAI_API_KEY` (Gemini is tried first). Without either, the chat answers with built-in supportive guidance and marks it as a fallback reply. Sentiment analysis and risk alerts always work.
+- **Chat history:** signed-in students' chats are encrypted with AES-256-GCM (key from `CHAT_ENCRYPTION_KEY`, or `JWT_SECRET` when that is not set) and deleted automatically after the retention period in System Settings (180 days by default) unless the student chooses to keep them.
+- **Maintenance mode:** when an administrator turns it on in System Settings, only administrators can sign in.
 - **Admin bootstrap:** set `ADMIN_EMAIL` and `ADMIN_PASSWORD` and sign in with them as Admin to create the first administrator, or use the seeded demo admin.
 - **Admin-created mentors:** the mentor receives an account without a known password and activates it with "Forgot password" on the sign-in page.
 
 ## Risk detection and privacy
 
-When a signed-in student sends a message to either AI assistant, the server runs a lightweight English and Roman Urdu sentiment check. Stress or crisis language creates a risk alert for the student's mentor (crisis language also alerts administrators). Only the level and a short generic reason are stored, never the chat text. A daily job also flags students with no goal updates or sessions for `INACTIVITY_DAYS` days.
+When a signed-in student sends a message to either AI assistant, the server runs a lightweight English and Roman Urdu sentiment check. Stress language creates a Medium risk alert for the student's mentor; crisis language creates a High alert that also reaches administrators. Alerts store only the level and a short generic reason, never the chat text, and mentors see only mood counts per student. A daily job also flags students with no goal updates or sessions, students who have not signed in, and students with two or more missed or cancelled sessions in 30 days (thresholds in System Settings). Students can also report a concern themselves; mentors can acknowledge an alert with a follow-up note or escalate it to administrators.
 
 ## Tests
 
-The backend has end-to-end API smoke tests. They need MongoDB running and use a separate `murabbi_test` database that is wiped on each run.
+The backend has end-to-end API tests (19 tests in `tests/`). They need MongoDB running and use separate `murabbi_test` and `murabbi_test_features` databases that are wiped on each run.
 
 ```bash
 cd Murabbi-Backend
@@ -86,8 +90,10 @@ npm test
 | `/api/sessions` | Book, confirm, reschedule, complete and cancel sessions, notes and feedback |
 | `/api/goals` | Student goals, milestones, reminders and mentor reviews |
 | `/api/counseling` | Counseling requests and responses |
-| `/api/risk-alerts` | Risk alerts for mentors and admins |
-| `/api/ai` | AI Mentor and AI wellbeing chat |
+| `/api/risk-alerts` | Risk alerts, acknowledge, escalate, student concerns and sentiment summary |
+| `/api/analytics` | Institutional analytics (admin) and the student's 90-day growth score |
+| `/api/settings` | System settings (admin) and public helplines |
+| `/api/ai` | AI Mentor and AI Psychiatrist chat, encrypted chat history |
 | `/api/notifications` | In-app notifications, preferences, push subscriptions, broadcasts |
 | `/api/community`, `/api/events`, `/api/volunteers`, `/api/participation` | Community programs, events, volunteer registrations and participation records |
 | `/api/recordings` | Session recording consent and metadata |

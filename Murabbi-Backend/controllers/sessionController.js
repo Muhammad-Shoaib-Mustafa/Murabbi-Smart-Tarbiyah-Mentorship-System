@@ -2,6 +2,54 @@
 const mongoose = require("mongoose");
 const MentorSession = require("../models/MentorSession");
 const User = require("../models/User");
+const { getSettings } = require("../services/systemSettings");
+
+// Lazily required to avoid a circular import with notificationController.
+const notify = async (recipient, sender, title, message, link, channels = ["inapp", "email"]) => {
+  if (!recipient) return;
+  try {
+    const { createForUser } = require("./notificationController");
+    await createForUser(recipient, sender, { title, message, type: "session", link, channels });
+  } catch (error) {
+    console.error("Session notification failed:", error.message);
+  }
+};
+
+const describeSlot = (session) =>
+  new Date(session.startAt).toLocaleString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: process.env.APP_TIMEZONE || "Asia/Karachi",
+  });
+
+// Monday 00:00 to the next Monday 00:00 around the given date.
+const weekBounds = (date) => {
+  const start = new Date(date);
+  const day = (start.getDay() + 6) % 7;
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - day);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+  return { start, end };
+};
+
+// Enforce the weekly limit of sessions per student with the same mentor.
+const weeklyLimitReached = async (menteeId, mentorId, startAt, excludeSessionId = null) => {
+  const { maxSessionsPerWeek } = await getSettings();
+  const { start, end } = weekBounds(startAt);
+  const query = {
+    mentee: menteeId,
+    mentor: mentorId,
+    status: { $in: ["pending", "confirmed", "completed"] },
+    startAt: { $gte: start, $lt: end },
+  };
+  if (excludeSessionId) query._id = { $ne: excludeSessionId };
+  const count = await MentorSession.countDocuments(query);
+  return count >= maxSessionsPerWeek ? maxSessionsPerWeek : 0;
+};
 
 // Allowed session durations
 const ALLOWED_DURATIONS = [30, 45, 60];
@@ -154,6 +202,15 @@ const bookSession = async (req, res, next) => {
       });
     }
 
+    const limit = await weeklyLimitReached(mentee._id, mentor._id, sessionStart);
+    if (limit) {
+      return res.status(409).json({
+        success: false,
+        code: "WEEKLY_LIMIT",
+        message: `You can book up to ${limit} sessions a week with the same mentor. Please choose a date in another week.`
+      });
+    }
+
     const session = await MentorSession.create({
       mentee: mentee._id,
       mentor: mentor._id,
@@ -169,6 +226,23 @@ const bookSession = async (req, res, next) => {
     const populatedSession = await MentorSession.findById(session._id)
       .populate("mentee", "fullName email department semester rollNo")
       .populate("mentor", "fullName email department");
+
+    await Promise.all([
+      notify(
+        mentor,
+        mentee,
+        "New session request",
+        `${mentee.fullName} requested a session on ${describeSlot(session)}: ${session.topic}.`,
+        "/mentor/schedule"
+      ),
+      notify(
+        mentee,
+        null,
+        "Session request sent",
+        `Your session request for ${describeSlot(session)} was sent to ${mentor.fullName}. You will be notified when it is confirmed.`,
+        "/mentee/sessions"
+      ),
+    ]);
 
     return res.status(201).json({
       success: true,
@@ -192,7 +266,7 @@ const getMySessions = async (req, res, next) => {
     const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
     const pageSize = Math.min(
       Math.max(parseInt(limit, 10) || 10, 1),
-      50
+      req.user.role === "admin" ? 1000 : 200
     );
 
     const query = {};
@@ -201,6 +275,8 @@ const getMySessions = async (req, res, next) => {
       query.mentor = req.user._id;
     } else if (req.user.role === "mentee") {
       query.mentee = req.user._id;
+    } else if (req.user.role === "admin") {
+      // Administrators see every session for institution-wide analytics.
     } else {
       return res.status(403).json({
         success: false,
@@ -334,6 +410,15 @@ const rescheduleSession = async (req, res, next) => {
       });
     }
 
+    const limit = await weeklyLimitReached(session.mentee, session.mentor, newStartAt, session._id);
+    if (limit) {
+      return res.status(409).json({
+        success: false,
+        code: "WEEKLY_LIMIT",
+        message: `You can book up to ${limit} sessions a week with the same mentor. Please choose a date in another week.`
+      });
+    }
+
     session.rescheduleHistory.push({
       previousStartAt: session.startAt,
       previousEndAt: session.endAt,
@@ -349,8 +434,18 @@ const rescheduleSession = async (req, res, next) => {
 
     // Mentor must confirm the new requested time again
     session.status = "pending";
+    session.reminderSentAt = null;
 
     await session.save();
+
+    const mentor = await User.findById(session.mentor).select("_id fullName email role");
+    await notify(
+      mentor,
+      req.user,
+      "Session rescheduled",
+      `${req.user.fullName} moved a session to ${describeSlot(session)}. Please confirm the new time.`,
+      "/mentor/schedule"
+    );
 
     return res.status(200).json({
       success: true,
@@ -386,6 +481,15 @@ const confirmSession = async (req, res, next) => {
 
     session.status = "confirmed";
     await session.save();
+
+    const mentee = await User.findById(session.mentee).select("_id fullName email role");
+    await notify(
+      mentee,
+      req.user,
+      "Session confirmed",
+      `${req.user.fullName} confirmed your session on ${describeSlot(session)}.`,
+      "/mentee/sessions"
+    );
 
     return res.status(200).json({
       success: true,
@@ -431,6 +535,16 @@ const completeSession = async (req, res, next) => {
     session.completedAt = new Date();
 
     await session.save();
+
+    const mentee = await User.findById(session.mentee).select("_id fullName email role");
+    await notify(
+      mentee,
+      req.user,
+      "Session completed",
+      `Your session with ${req.user.fullName} is complete. You can view the feedback and rate the session.`,
+      "/mentee/sessions",
+      ["inapp"]
+    );
 
     return res.status(200).json({
       success: true,
@@ -481,6 +595,16 @@ const cancelSession = async (req, res, next) => {
 
     await session.save();
 
+    const otherId = req.user.role === "mentor" ? session.mentee : session.mentor;
+    const other = await User.findById(otherId).select("_id fullName email role");
+    await notify(
+      other,
+      req.user,
+      "Session cancelled",
+      `${req.user.fullName} cancelled the session on ${describeSlot(session)}.${session.cancellationReason ? " Reason: " + session.cancellationReason : ""}`,
+      other && other.role === "mentor" ? "/mentor/schedule" : "/mentee/sessions"
+    );
+
     return res.status(200).json({
       success: true,
       message: "Session cancelled successfully.",
@@ -494,13 +618,26 @@ const cancelSession = async (req, res, next) => {
 // 8. MENTOR: Add notes to a session
 const addMentorNotes = async (req, res, next) => {
   try {
-    const { mentorNotes } = req.body;
+    const { mentorNotes, mentorFeedback, mentorRating } = req.body;
 
-    if (typeof mentorNotes !== "string" || !mentorNotes.trim()) {
+    const hasNotes = typeof mentorNotes === "string" && mentorNotes.trim();
+    const hasFeedback = typeof mentorFeedback === "string" && mentorFeedback.trim();
+
+    if (!hasNotes && !hasFeedback) {
       return res.status(400).json({
         success: false,
         message: "Please provide session notes."
       });
+    }
+
+    if (mentorRating !== undefined && mentorRating !== null) {
+      const rating = Number(mentorRating);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return res.status(400).json({
+          success: false,
+          message: "Progress rating must be a whole number from 1 to 5."
+        });
+      }
     }
 
     const session = await MentorSession.findOne({
@@ -522,7 +659,12 @@ const addMentorNotes = async (req, res, next) => {
       });
     }
 
-    session.mentorNotes = mentorNotes.trim();
+    if (hasNotes) session.mentorNotes = mentorNotes.trim();
+    if (hasFeedback) {
+      session.mentorFeedback = mentorFeedback.trim();
+      session.mentorFeedbackAt = new Date();
+    }
+    if (mentorRating !== undefined && mentorRating !== null) session.mentorRating = Number(mentorRating);
     await session.save();
 
     return res.status(200).json({

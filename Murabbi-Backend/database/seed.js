@@ -21,6 +21,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const ACCOUNTS = [
   { key: "admin", fullName: "Demo Administrator", email: "admin.demo@murabbi.com", role: "admin", department: "Administration" },
+  { key: "coordinator", fullName: "Demo Coordinator", email: "coordinator.demo@murabbi.com", role: "coordinator", department: "Student Affairs" },
   {
     key: "mentor1", fullName: "Dr. Ayesha Khan", email: "mentor.demo@murabbi.com", role: "mentor", department: "Computer Science",
     bio: "Assistant professor who mentors students on study habits, career planning and character building.",

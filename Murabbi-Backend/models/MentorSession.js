@@ -70,6 +70,26 @@ const mentorSessionSchema = new mongoose.Schema(
       default: ""
     },
 
+    // Mentor follow-up for the student after a completed session
+    mentorFeedback: {
+      type: String,
+      trim: true,
+      maxlength: 1500,
+      default: ""
+    },
+
+    mentorRating: {
+      type: Number,
+      min: 1,
+      max: 5,
+      default: null
+    },
+
+    mentorFeedbackAt: {
+      type: Date,
+      default: null
+    },
+
     feedback: {
       type: String,
       trim: true,
@@ -89,6 +109,11 @@ const mentorSessionSchema = new mongoose.Schema(
       trim: true,
       maxlength: 500,
       default: ""
+    },
+
+    reminderSentAt: {
+      type: Date,
+      default: null
     },
 
     completedAt: {

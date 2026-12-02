@@ -32,7 +32,7 @@ router.post(
 // Mentor and mentee: view their own sessions
 router.get(
   "/my",
-  authorize("mentor", "mentee"),
+  authorize("mentor", "mentee", "admin"),
   getMySessions
 );
 

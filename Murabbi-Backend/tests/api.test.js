@@ -156,7 +156,7 @@ test("counseling request flow: student creates, mentor responds, student sees re
   assert.equal(forbidden.status, 403);
 });
 
-test("stressful AI chat raises a risk alert for the mentor without storing the text", async () => {
+test("stressful AI chat raises a risk alert for the mentor without showing the text", async () => {
   const chat = await api("POST", "/ai/chat", {
     token: tokens.student,
     body: { message: "I am so stressed and overwhelmed about exams", agentType: "AI_Psychiatrist" },

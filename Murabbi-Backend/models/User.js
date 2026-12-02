@@ -30,7 +30,7 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       required: true,
-      enum: ["mentee", "mentor", "admin"],
+      enum: ["mentee", "mentor", "admin", "coordinator"],
       default: "mentee"
     },
 
@@ -143,6 +143,12 @@ passwordResetExpiresAt: {
       },
       startTime: { type: String, default: "09:00" },
       endTime: { type: String, default: "17:00" }
+    },
+
+    // Last successful sign-in, used for login-frequency risk checks
+    lastLoginAt: {
+      type: Date,
+      default: null
     },
 
     // Maximum number of mentees a mentor accepts

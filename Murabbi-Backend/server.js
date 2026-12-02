@@ -22,6 +22,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 
 const startGoalReminderJob = require("./jobs/goalReminderJob");
 const { startInactivityJob } = require("./jobs/inactivityJob");
+const { startSessionReminderJob } = require("./jobs/sessionReminderJob");
 
 const app = express();
 const server = http.createServer(app);
@@ -151,6 +152,8 @@ app.use("/api/participation", require("./routes/participationRoutes"));
 app.use("/api/recordings", require("./routes/recordingRoutes"));
 app.use("/api/counseling", require("./routes/counselingRoutes"));
 app.use("/api/risk-alerts", require("./routes/riskRoutes"));
+app.use("/api/settings", require("./routes/settingsRoutes"));
+app.use("/api/analytics", require("./routes/analyticsRoutes"));
 
 // ========================================
 // 404 HANDLER
@@ -186,6 +189,7 @@ const startServer = async () => {
 
     startGoalReminderJob();
     startInactivityJob();
+    startSessionReminderJob();
 
     const PORT = process.env.PORT || 5000;
 
@@ -207,6 +211,7 @@ const startServer = async () => {
       console.log("Recordings: /api/recordings");
       console.log("Counseling: /api/counseling");
       console.log("Risk Alerts: /api/risk-alerts");
+      console.log("Settings: /api/settings, Analytics: /api/analytics");
       console.log("Goal Reminder Scheduler: Started");
       console.log("MongoDB: Connected");
       console.log("================================");

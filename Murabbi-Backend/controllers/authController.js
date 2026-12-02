@@ -710,6 +710,19 @@ let user = await User.findOne({
       });
     }
 
+    // Maintenance mode blocks everyone except administrators.
+    const { getSettings } = require("../services/systemSettings");
+    const settings = await getSettings();
+    if (settings.maintenanceMode && user.role !== "admin") {
+      return res.status(503).json({
+        success: false,
+        code: "MAINTENANCE",
+        message: "Murabbi is under maintenance. Please try again later.",
+      });
+    }
+
+    await User.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } });
+
     const token = generateToken(user);
 
     return res.status(200).json({

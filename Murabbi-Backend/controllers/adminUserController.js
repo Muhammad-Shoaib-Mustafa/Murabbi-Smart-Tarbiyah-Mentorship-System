@@ -16,7 +16,7 @@ const listUsers = async (req, res) => {
     const { role, status } = req.query;
     const search = String(req.query.search || "").trim();
 
-    if (["mentee", "mentor", "admin"].includes(role)) filter.role = role;
+    if (["mentee", "mentor", "admin", "coordinator"].includes(role)) filter.role = role;
     if (status === "active") filter.isActive = true;
     if (status === "inactive") filter.isActive = false;
 
@@ -99,6 +99,24 @@ const updateUser = async (req, res) => {
         return res.status(400).json({ success: false, message: "You cannot deactivate your own account." });
       }
       update.isActive = req.body.isActive;
+    }
+
+    // Role and permission management
+    if (req.body.role !== undefined && req.body.role !== user.role) {
+      const newRole = String(req.body.role);
+      if (!["mentee", "mentor", "admin", "coordinator"].includes(newRole)) {
+        return res.status(400).json({ success: false, message: "Role must be Student, Mentor, Coordinator or Admin." });
+      }
+      if (String(user._id) === String(req.user._id)) {
+        return res.status(400).json({ success: false, message: "You cannot change your own role." });
+      }
+      update.role = newRole;
+      // A former student no longer has a mentor; a former mentor's students
+      // become unassigned so the admin can reallocate them.
+      if (user.role === "mentee") update.assignedMentor = null;
+      if (user.role === "mentor") {
+        await User.updateMany({ role: "mentee", assignedMentor: user._id }, { $set: { assignedMentor: null } });
+      }
     }
 
     const saved = await User.findByIdAndUpdate(
